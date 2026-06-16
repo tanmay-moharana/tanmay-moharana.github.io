@@ -7,45 +7,45 @@ import Image from 'next/image';
 export default function Experience() {
     const experiences = [
         {
-            company: "Bridgestone Mobility Solutions",
-            role: "Product Manager – Hardware Platform",
+            company: "Webfleet Solutions (Bridgestone)",
+            role: "Product Manager – Hardware Platform (Asset Tracking)",
             duration: "11/2023 – Present",
-            description: "Managing the end-to-end product lifecycle for hardware platforms in mobility solutions. Launched an IoT sensor feature that reduced maintenance downtime by 20% and grew active hardware deployments by over 10,000 units.",
-            logo: "/logos/bridgestone.png"
+            description: "Leading the end-to-end development and launch of the LINK 330 IIoT asset tracker across 24+ markets, owning the full product lifecycle from concept to commercialization toward €1.3M in first-year revenue. Grew LINK 340 revenue by 30% across Europe, defined the long-term Asset Tracking portfolio strategy, and negotiated a 25% cost reduction with OEM supplier Queclink.",
+            logo: "/logos/webfleet.png"
         },
         {
-            company: "KONUX, GmbH",
+            company: "KONUX GmbH",
             role: "Junior Product Manager",
-            duration: "09/2021 – 11/2023",
-            description: "Guided cross-functional teams from strategy to execution for IoT products in the manufacturing and railway sectors. Delivered the next-gen predictive maintenance product 1 month ahead of schedule, improving prediction accuracy by 15%.",
+            duration: "09/2021 – 10/2023",
+            description: "Owned the product roadmap for the KONUX SWITCH IIoT platform serving railway infrastructure, aligning with Deutsche Bahn and Network Rail. Led a cross-functional team of 4 on the time-critical \"Blade\" CBM initiative with real-time monitoring, and managed the lifecycle of the Asset Map, Alert Management, and reporting features using Agile/Scrum.",
             logo: "/logos/konux.png"
         },
         {
             company: "Hermit Labs",
-            role: "Co-Founder / Chief Product Officer",
-            duration: "08/2018 – 08/2021",
-            description: "Spearheaded digital solutions tailored to drive efficiency, innovation, and sustainable growth. Scaled the startup's product offerings from 0 to 3 core B2B solutions, achieving 200% YoY revenue growth.",
+            role: "Co-Founder / Lead Product Architect",
+            duration: "12/2018 – 07/2021",
+            description: "Founded an IIoT startup delivering sensor-based analytics to the mining and metals industries (Tega Industries, Tata Steel), securing €20k in first-year projects. Led development of MineSense, a CBM decision-making toolkit with edge computing, industrial sensors, and wireless gateways, achieving 30% productivity gains.",
             logo: "/logos/hermit_optimized.png"
         },
         {
-            company: "MotionTag GmbH",
-            role: "Data Analyst Intern",
-            duration: "09/2018 – 12/2018",
-            description: "Analyzed mobility data to improve product algorithms.",
-            logo: "/logos/motiontag.png"
+            company: "Futury GmbH",
+            role: "Product Development Lead – Team Digital, Mission 3",
+            duration: "07/2020 – 10/2020",
+            description: "Led product development in collaboration with FC Bayern Munich, Allianz Arena, and Deutsche Telekom on sustainability initiatives. Ran design thinking workshops with Bain & Co. and built a mobile prototype that served 3.2M users within 3 months.",
+            logo: "/logos/futury.png"
         },
         {
             company: "The Linde Group",
-            role: "Intern - Digital Innovation",
+            role: "Intern – Digitalization",
             duration: "04/2017 – 09/2017",
-            description: "Explored digital transformation strategies and new digital solutions.",
+            description: "Designed remote support applications for plant operations using AR and smart glasses (EPSON BT 350). Developed an AI-powered edge-computing IoT device for predictive maintenance of industrial valves, reducing downtime by 5%.",
             logo: "/logos/linde.png"
         },
         {
             company: "Tega Industries Ltd.",
-            role: "Snr. Research & Development Engineer",
+            role: "Senior Research & Development Engineer",
             duration: "07/2011 – 09/2015",
-            description: "Led R&D for mineral processing products and polymer materials.",
+            description: "Invented a wireless IIoT system with industrial sensors for wear measurement and condition-based monitoring of vibrating screen machines, cutting maintenance downtime by 15%. Built the SIMEFF simulation software delivering 30% efficiency gains and $2M in cost savings, and led a team of 4 developing a modular trommel screen with IIT Kharagpur, securing multiple patents.",
             logo: "/logos/tega.png"
         },
     ];
