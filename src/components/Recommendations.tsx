@@ -119,6 +119,7 @@ export default function Recommendations() {
                     <div className="absolute top-1/2 -translate-y-1/2 left-4 z-20">
                         <button 
                             onClick={prevSlide}
+                            aria-label="Previous recommendation"
                             className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
                         >
                             <ChevronLeft size={20} />
@@ -127,6 +128,7 @@ export default function Recommendations() {
                     <div className="absolute top-1/2 -translate-y-1/2 right-4 z-20">
                         <button 
                             onClick={nextSlide}
+                            aria-label="Next recommendation"
                             className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
                         >
                             <ChevronRight size={20} />
@@ -140,6 +142,8 @@ export default function Recommendations() {
                         <button
                             key={idx}
                             onClick={() => setActiveIndex(idx)}
+                            aria-label={`Show recommendation ${idx + 1}`}
+                            aria-current={activeIndex === idx ? "true" : undefined}
                             className={`h-2 rounded-full transition-all duration-300 ${
                                 activeIndex === idx 
                                     ? "w-8 bg-[#1a1a2e] dark:bg-white" 

@@ -80,6 +80,8 @@ export default function Overlay() {
                         Tanmay Moharana.
                     </h1>
                     <p className="text-sm sm:text-base md:text-lg xl:text-xl text-gray-300 drop-shadow-md mb-4 sm:mb-6 flex items-center justify-end h-[28px] sm:h-[32px] md:h-[36px]">
+                        <span className="sr-only">A Product Leader and Digital Innovator.</span>
+                        <span aria-hidden className="contents">
                         <TypewriterText phrases={[
                             "Hi, I am Tanmay.",
                             "A Product Leader and Digital Innovator.",
@@ -92,22 +94,23 @@ export default function Overlay() {
                             transition={{ repeat: Infinity, duration: 0.8 }}
                             className="inline-block w-[2px] h-[16px] sm:h-[20px] md:h-[24px] bg-gray-300 ml-1"
                         />
+                        </span>
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3 justify-end pointer-events-auto">
-                        <a href="https://www.linkedin.com/in/tanmay-moharana/" target="_blank" rel="noreferrer" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
+                        <a href="https://www.linkedin.com/in/tanmay-moharana/" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
                             <Linkedin size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                         </a>
-                        <a href="https://github.com/tanmay-moharana" target="_blank" rel="noreferrer" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
+                        <a href="https://github.com/tanmay-moharana" target="_blank" rel="noreferrer" aria-label="GitHub" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
                             <Github size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                         </a>
-                        <a href="https://medium.com/@tanmaymoharana" target="_blank" rel="noreferrer" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
+                        <a href="https://medium.com/@tanmaymoharana" target="_blank" rel="noreferrer" aria-label="Medium" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
                             <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" /></svg>
                         </a>
-                        <a href="https://www.facebook.com/tanmay.mailme" target="_blank" rel="noreferrer" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
+                        <a href="https://www.facebook.com/tanmay.mailme" target="_blank" rel="noreferrer" aria-label="Facebook" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
                             <Facebook size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                         </a>
-                        <a href="mailto:tanmay.moharana@gmail.com" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
+                        <a href="mailto:tanmay.moharana@gmail.com" aria-label="Email" className="p-2.5 sm:p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95">
                             <Mail size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                         </a>
                     </div>

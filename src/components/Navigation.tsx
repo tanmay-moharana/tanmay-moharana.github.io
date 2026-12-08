@@ -2,17 +2,11 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Home, User, Wrench, Briefcase, BookOpen, Trophy, FolderOpen, MessageSquare, CircleUser } from "lucide-react";
+import { Home, User, Wrench, Briefcase, BookOpen, Trophy, FolderOpen, MessageSquare } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
-import LoginModal from "./LoginModal";
-import { useAuth } from "../context/AuthContext";
-import { useRouter } from "next/navigation";
 
 export default function Navigation() {
     const [activeSection, setActiveSection] = useState("hero");
-    const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-    const { user } = useAuth();
-    const router = useRouter();
 
     const navItems = [
         { id: "hero", label: "Home", icon: Home },
@@ -86,11 +80,13 @@ export default function Navigation() {
             transition={{ duration: 0.7, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="fixed bottom-4 sm:bottom-6 md:bottom-10 left-0 right-0 flex justify-center z-[100] pointer-events-none px-4"
         >
-            <nav className="flex items-center gap-1.5 md:gap-3 p-1.5 md:p-2.5 rounded-full bg-white/70 dark:bg-[#080808]/70 backdrop-blur-2xl border border-gray-200/50 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] pointer-events-auto">
+            <nav aria-label="Sections" className="flex items-center gap-0.5 sm:gap-1.5 md:gap-3 p-1 sm:p-1.5 md:p-2.5 rounded-full bg-white/70 dark:bg-[#080808]/70 backdrop-blur-2xl border border-gray-200/50 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] pointer-events-auto">
                 {navItems.map((item, index) => (
                     <motion.button
                         key={item.id}
                         onClick={() => scrollTo(item.id)}
+                        aria-label={item.label}
+                        aria-current={activeSection === item.id ? "true" : undefined}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.7 + index * 0.05, type: "spring", stiffness: 300, damping: 20 }}
@@ -100,7 +96,7 @@ export default function Navigation() {
                             activeSection === item.id
                                 ? "text-[#1a1a2e] dark:text-white"
                                 : "text-[#1a1a2e]/40 hover:text-[#1a1a2e]/80 dark:text-white/40 dark:hover:text-white/80"
-                        } px-2.5 py-2 sm:px-3 sm:py-2 md:px-4 md:py-2`}
+                        } px-2 py-2 sm:px-3 sm:py-2 md:px-4 md:py-2`}
                     >
                         {activeSection === item.id && (
                             <motion.div
@@ -110,12 +106,12 @@ export default function Navigation() {
                             />
                         )}
                         {/* Icon is always visible on mobile; alongside text on sm+ */}
-                        <item.icon className="relative z-10 w-4 h-4 sm:mr-2" strokeWidth={1.5} />
-                        <span className="relative z-10 hidden sm:inline text-xs md:text-sm font-bold tracking-wide">{item.label}</span>
+                        <item.icon aria-hidden className="relative z-10 w-4 h-4 sm:mr-2" strokeWidth={1.5} />
+                        <span aria-hidden className="relative z-10 hidden sm:inline text-xs md:text-sm font-bold tracking-wide">{item.label}</span>
                     </motion.button>
                 ))}
 
-                {/* Divider + Theme Toggle — only visible after scrolling past hero */}
+                {/* Divider + Theme Toggle — only visible after scrolling past hero. Owner login lives at /admin. */}
                 <AnimatePresence>
                     {activeSection !== "hero" && (
                         <motion.div
@@ -125,25 +121,12 @@ export default function Navigation() {
                             transition={{ duration: 0.3, ease: "easeInOut" }}
                             className="flex items-center gap-1 overflow-hidden"
                         >
-                            <div className="w-px h-6 bg-gray-300/50 dark:bg-white/10 mx-1 md:mx-2" />
+                            <div className="w-px h-6 bg-gray-300/50 dark:bg-white/10 mx-0.5 sm:mx-1 md:mx-2" />
                             <ThemeToggle />
-                            <button
-                                onClick={() => user ? router.push('/dashboard') : setIsLoginModalOpen(true)}
-                                className="relative flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full transition-colors duration-500 focus:outline-none bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20 ml-1 md:ml-2 overflow-hidden border border-transparent dark:hover:border-white/20"
-                                aria-label={user ? "Go to Dashboard" : "Open Login Modal"}
-                            >
-                                {user?.photoURL ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
-                                ) : (
-                                    <CircleUser size={16} className={user ? "text-emerald-500 dark:text-emerald-400" : "text-[#1a1a2e] dark:text-white"} strokeWidth={2} />
-                                )}
-                            </button>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </nav>
-            <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
         </motion.div>
     );
 }

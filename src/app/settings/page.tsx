@@ -17,7 +17,7 @@ export default function SettingsPage() {
 
     useEffect(() => {
         if (!loading && !user) {
-            router.push("/");
+            router.push("/admin");
         }
     }, [user, loading, router]);
 
