@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webfleet LINK 330 — 3D Product Viewer &amp; GLB Exporter</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #1b1f26 0%, #0d0f13 62%, #07080a 100%);
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Subtle glassmorphic panel styling */
+    .glass-panel {
+      background: rgba(18, 21, 27, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .seg-btn-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Embed mode (?embed): model only, no UI chrome */
+    body.embed header,
+    body.embed aside,
+    body.embed .interaction-hint,
+    body.embed #toast {
+      display: none !important;
+    }
+  </style>
+
+  <!-- Import Map for Three.js ES Modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="text-slate-100">
+  <script>
+    if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+  </script>
+
+  <!-- Full-Viewport 3D Canvas Container -->
+  <div id="canvas-container" aria-label="Interactive 3D Webfleet LINK 330 model"></div>
+
+  <!-- Top-Left Product Header Badge -->
+  <header class="fixed top-4 left-4 sm:top-6 sm:left-6 z-20 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 pointer-events-auto inline-flex items-center gap-3.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-white/10 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">Webfleet LINK 330</h1>
+          <span class="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300">3D Asset</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">GPS Asset Tracker &amp; Magnetic Bracket</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Interaction Hint (Desktop) -->
+  <div class="interaction-hint hidden md:flex fixed bottom-6 left-6 z-20 pointer-events-none items-center gap-2 text-xs text-slate-400/80 bg-black/30 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/5">
+    <span>Drag to orbit</span>
+    <span class="text-slate-600">&bull;</span>
+    <span>Scroll to zoom</span>
+    <span class="text-slate-600">&bull;</span>
+    <span>Right-drag to pan</span>
+  </div>
+
+  <!-- Floating Glassmorphic Control Panel -->
+  <aside class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-80 z-20">
+    <div class="glass-panel rounded-2xl p-4 space-y-4">
+
+      <!-- Bracket State Selector -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mounting Bracket</span>
+          <span id="bracket-status-label" class="text-[11px] text-emerald-400 font-medium">Attached</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/40 border border-white/5" role="group" aria-label="Bracket state">
+          <button id="btn-bracket-attached" data-state="attached" class="bracket-btn seg-btn-active text-xs font-medium py-2 px-2 rounded-lg transition-all duration-200 cursor-pointer">
+            Attached
+          </button>
+          <button id="btn-bracket-exploded" data-state="exploded" class="bracket-btn text-xs font-medium py-2 px-2 rounded-lg text-slate-400 hover:text-white transition-all duration-200 cursor-pointer">
+            Exploded
+          </button>
+          <button id="btn-bracket-none" data-state="none" class="bracket-btn text-xs font-medium py-2 px-2 rounded-lg text-slate-400 hover:text-white transition-all duration-200 cursor-pointer">
+            Tracker Only
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera View Presets -->
+      <div>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Camera Views</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-view="threeQuarter" class="view-btn text-xs font-medium py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/5 text-slate-200 transition-all duration-150 cursor-pointer">
+            3/4 View
+          </button>
+          <button data-view="top" class="view-btn text-xs font-medium py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/5 text-slate-200 transition-all duration-150 cursor-pointer">
+            Top Face
+          </button>
+          <button data-view="bottom" class="view-btn text-xs font-medium py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/5 text-slate-200 transition-all duration-150 cursor-pointer">
+            Bottom (Magnets)
+          </button>
+          <button data-view="reset" class="view-btn text-xs font-medium py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/5 text-slate-200 transition-all duration-150 cursor-pointer">
+            Reset View
+          </button>
+        </div>
+      </div>
+
+      <!-- Toggles Row: LEDs & Auto-Rotate -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <button id="btn-toggle-leds" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-200 cursor-pointer">
+          <span class="text-xs font-medium text-slate-200 flex items-center gap-2">
+            <span id="led-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            LEDs
+          </span>
+          <span id="led-label" class="text-[11px] font-semibold text-emerald-400">ON</span>
+        </button>
+
+        <button id="btn-toggle-rotate" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-200 cursor-pointer">
+          <span class="text-xs font-medium text-slate-200">Auto-Rotate</span>
+          <span id="rotate-label" class="text-[11px] font-semibold text-slate-400">OFF</span>
+        </button>
+      </div>
+
+      <!-- Primary Export .GLB Button -->
+      <button id="btn-export-glb" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.99] text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="export-btn-text">Export .GLB Model</span>
+      </button>
+
+    </div>
+  </aside>
+
+  <!-- Toast Notification (Non-blocking feedback) -->
+  <div id="toast" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 pointer-events-none opacity-0 translate-y-[-8px] transition-all duration-300">
+    <div class="glass-panel rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-medium text-white">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Exported webfleet-link-330.glb</span>
+    </div>
+  </div>
+
+  <!-- Main Three.js Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    const EMBED = document.body.classList.contains('embed');
+    const container = document.getElementById('canvas-container');
+    let scene, camera, renderer, controls;
+    let productGroup, trackerGroup, bracketGroup;
+    let statusLedMat, gpsLedMat, statusPointLight, gpsPointLight;
+
+    const state = {
+      bracketMode: 'attached', // 'attached' | 'exploded' | 'none'
+      ledsOn: true,
+      autoRotate: false,
+      // Smooth animation targets for bracket
+      bracketTargetPos: new THREE.Vector3(0, 0, 0),
+      bracketTargetRot: new THREE.Euler(0, 0, 0),
+      // Smooth camera transition
+      camAnimating: false,
+      camStartPos: new THREE.Vector3(),
+      camEndPos: new THREE.Vector3(),
+      targetStartPos: new THREE.Vector3(),
+      targetEndPos: new THREE.Vector3(),
+      camAnimProgress: 0,
+    };
+
+    // Camera view presets
+    const CAMERA_PRESETS = {
+      threeQuarter: { pos: new THREE.Vector3(1.65, 1.35, 1.85), target: new THREE.Vector3(0, 0.16, 0) },
+      top:          { pos: new THREE.Vector3(0.0, 2.55, 0.08),  target: new THREE.Vector3(0, 0.2, 0) },
+      bottom:       { pos: new THREE.Vector3(1.25, -1.55, 1.35), target: new THREE.Vector3(0, 0.02, 0) },
+      reset:        { pos: new THREE.Vector3(1.65, 1.35, 1.85), target: new THREE.Vector3(0, 0.16, 0) },
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL TEXTURES (MATTE GRAIN + TOP FACE GRAPHICS)
+    // =========================================================================
+
+    /**
+     * Generates a subtle micro-textured bump/roughness map for molded industrial plastic.
+     */
+    function createPlasticGrainTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(size, size);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const v = 120 + Math.floor(Math.random() * 28);
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      return tex;
+    }
+
+    /**
+     * Generates the high-resolution procedural CanvasTexture for the LINK 330 top panel.
+     * Includes: centered 'webfleet' logo, STATUS & GPS labels + indicator windows,
+     * lower-center subtle recessed button shading, and lower-left indicator pill.
+     */
+    function createTopPanelTexture() {
+      const w = 1024;
+      const h = 1380;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      // Base matte charcoal background
+      ctx.fillStyle = '#202225';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle fine plastic grain across the top panel
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 128;
+      grainCanvas.height = 128;
+      const gCtx = grainCanvas.getContext('2d');
+      const gData = gCtx.createImageData(128, 128);
+      for (let i = 0; i < gData.data.length; i += 4) {
+        const val = 115 + Math.random() * 30;
+        gData.data[i] = val;
+        gData.data[i + 1] = val;
+        gData.data[i + 2] = val;
+        gData.data[i + 3] = 16;
+      }
+      gCtx.putImageData(gData, 0, 0);
+      const pattern = ctx.createPattern(grainCanvas, 'repeat');
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle inner vignette for depth
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 100, w * 0.5, h * 0.5, 850);
+      grad.addColorStop(0, 'rgba(255,255,255,0.03)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.18)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Helper for rounded rect
+      function drawRoundedRect(x, y, rw, rh, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + rw - r, y);
+        ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+        ctx.lineTo(x + rw, y + rh - r);
+        ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+        ctx.lineTo(x + r, y + rh);
+        ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // 1. Centered bold white lowercase 'webfleet' logo
+      ctx.save();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '700 104px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      // Tight letter spacing effect
+      const logoText = 'webfleet';
+      const tracking = -4.5;
+      let totalWidth = 0;
+      for (let i = 0; i < logoText.length; i++) {
+        totalWidth += ctx.measureText(logoText[i]).width + (i < logoText.length - 1 ? tracking : 0);
+      }
+      let curX = w / 2 - totalWidth / 2;
+      const logoY = h * 0.485;
+      for (let i = 0; i < logoText.length; i++) {
+        const ch = logoText[i];
+        const cw = ctx.measureText(ch).width;
+        ctx.fillText(ch, curX + cw / 2, logoY);
+        curX += cw + tracking;
+      }
+      ctx.restore();
+
+      // 2. Upper-right STATUS and GPS indicator windows & crisp light-grey labels
+      const pillX = w * 0.65;
+      const statusY = h * 0.205;
+      const gpsY = h * 0.285;
+      const pillW = 48;
+      const pillH = 22;
+
+      // STATUS pill window recess
+      ctx.fillStyle = '#3b3f45';
+      drawRoundedRect(pillX, statusY - pillH / 2, pillW, pillH, 5);
+      ctx.fill();
+
+      // GPS pill window recess
+      ctx.fillStyle = '#3b3f45';
+      drawRoundedRect(pillX, gpsY - pillH / 2, pillW, pillH, 5);
+      ctx.fill();
+
+      // Labels
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 34px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('STATUS', pillX + pillW + 24, statusY + 2);
+      ctx.fillText('GPS', pillX + pillW + 24, gpsY + 2);
+
+      // 3. Lower-center subtle recessed rounded-square button/dimple
+      const btnSize = 230;
+      const btnX = w / 2 - btnSize / 2;
+      const btnY = h * 0.65;
+
+      // Outer bevel shadow
+      const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnSize);
+      btnGrad.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+      btnGrad.addColorStop(0.5, 'rgba(20, 22, 25, 0.15)');
+      btnGrad.addColorStop(1, 'rgba(255, 255, 255, 0.06)');
+      ctx.fillStyle = btnGrad;
+      drawRoundedRect(btnX, btnY, btnSize, btnSize, 52);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 4. Lower-left small light-grey rectangular indicator pill
+      const llX = w * 0.14;
+      const llY = h * 0.775;
+      ctx.fillStyle = '#9ca3af';
+      drawRoundedRect(llX, llY, 46, 26, 5);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. GEOMETRY HELPERS
+    // =========================================================================
+
+    /**
+     * Creates a 2D rounded rectangle THREE.Shape centered at (0, 0).
+     */
+    function createRoundedRectShape(width, height, radius) {
+      const shape = new THREE.Shape();
+      const x = -width / 2;
+      const y = -height / 2;
+      const r = Math.min(radius, width / 2, height / 2);
+
+      shape.moveTo(x + r, y);
+      shape.lineTo(x + width - r, y);
+      shape.quadraticCurveTo(x + width, y, x + width, y + r);
+      shape.lineTo(x + width, y + height - r);
+      shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      shape.lineTo(x + r, y + height);
+      shape.quadraticCurveTo(x, y + height, x, y + height - r);
+      shape.lineTo(x, y + r);
+      shape.quadraticCurveTo(x, y, x + r, y);
+      return shape;
+    }
+
+    /**
+     * Creates a 2D rounded rectangle Path (used for holes in shapes).
+     */
+    function createRoundedRectPath(cx, cy, width, height, radius) {
+      const path = new THREE.Path();
+      const x = cx - width / 2;
+      const y = cy - height / 2;
+      const r = Math.min(radius, width / 2, height / 2);
+
+      path.moveTo(x + r, y);
+      path.lineTo(x + width - r, y);
+      path.quadraticCurveTo(x + width, y, x + width, y + r);
+      path.lineTo(x + width, y + height - r);
+      path.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      path.lineTo(x + r, y + height);
+      path.quadraticCurveTo(x, y + height, x, y + height - r);
+      path.lineTo(x, y + r);
+      path.quadraticCurveTo(x, y, x + r, y);
+      return path;
+    }
+
+    // =========================================================================
+    // 4. BUILD WEBFLEET LINK 330 TRACKER + MAGNETIC BRACKET
+    // =========================================================================
+
+    function buildProductModel() {
+      productGroup = new THREE.Group();
+      productGroup.name = 'Webfleet_LINK_330_Assembly';
+
+      const grainTex = createPlasticGrainTexture();
+
+      // Shared Materials
+      const mattePlasticMat = new THREE.MeshStandardMaterial({
+        color: 0x1d1f21,
+        roughness: 0.72,
+        metalness: 0.08,
+        bumpMap: grainTex,
+        bumpScale: 0.0025,
+      });
+
+      const darkSeamMat = new THREE.MeshStandardMaterial({
+        color: 0x0e1012,
+        roughness: 0.85,
+        metalness: 0.05,
+      });
+
+      const bracketPlasticMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1c1e,
+        roughness: 0.68,
+        metalness: 0.1,
+        bumpMap: grainTex,
+        bumpScale: 0.002,
+      });
+
+      const silverMagnetMat = new THREE.MeshStandardMaterial({
+        color: 0xdce2e8,
+        roughness: 0.2,
+        metalness: 0.92,
+      });
+
+      const rubberPadMat = new THREE.MeshStandardMaterial({
+        color: 0x131416,
+        roughness: 0.96,
+        metalness: 0.02,
+        bumpMap: grainTex,
+        bumpScale: 0.006,
+      });
+
+      // -----------------------------------------------------------------------
+      // A. MAIN TRACKER ENCLOSURE (Webfleet LINK 330)
+      // Dimensions: ~1.0 width (X) x 1.32 length (Z) x 0.42 height (Y)
+      // -----------------------------------------------------------------------
+      trackerGroup = new THREE.Group();
+      trackerGroup.name = 'LINK_330_Tracker';
+
+      const W = 1.0;
+      const L = 1.32;
+      const cornerR = 0.15;
+
+      // 1. Lower housing shell (y: 0.0 to 0.275)
+      const lowerShape = createRoundedRectShape(W, L, cornerR);
+      const lowerGeo = new THREE.ExtrudeGeometry(lowerShape, {
+        depth: 0.255,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.015,
+        bevelSegments: 4,
+        curveSegments: 24,
+      });
+      lowerGeo.rotateX(-Math.PI / 2);
+      const lowerMesh = new THREE.Mesh(lowerGeo, mattePlasticMat);
+      lowerMesh.position.y = 0.015;
+      lowerMesh.castShadow = true;
+      lowerMesh.receiveShadow = true;
+      lowerMesh.name = 'Tracker_Lower_Housing';
+      trackerGroup.add(lowerMesh);
+
+      // 2. Subtle horizontal clamshell seam groove (around upper-third)
+      const seamShape = createRoundedRectShape(W - 0.012, L - 0.012, cornerR - 0.005);
+      const seamGeo = new THREE.ExtrudeGeometry(seamShape, {
+        depth: 0.022,
+        bevelEnabled: false,
+        curveSegments: 24,
+      });
+      seamGeo.rotateX(-Math.PI / 2);
+      const seamMesh = new THREE.Mesh(seamGeo, darkSeamMat);
+      seamMesh.position.y = 0.275;
+      seamMesh.name = 'Clamshell_Seam';
+      trackerGroup.add(seamMesh);
+
+      // 3. Upper lid with beveled/chamfered top edges (y: 0.29 to 0.415)
+      const upperShape = createRoundedRectShape(W, L, cornerR);
+      const upperGeo = new THREE.ExtrudeGeometry(upperShape, {
+        depth: 0.085,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.022,
+        bevelSegments: 5,
+        curveSegments: 24,
+      });
+      upperGeo.rotateX(-Math.PI / 2);
+      const upperMesh = new THREE.Mesh(upperGeo, mattePlasticMat);
+      upperMesh.position.y = 0.305;
+      upperMesh.castShadow = true;
+      upperMesh.receiveShadow = true;
+      upperMesh.name = 'Tracker_Upper_Lid';
+      trackerGroup.add(upperMesh);
+
+      // 4. Raised rounded border framing the slightly recessed inner top panel
+      const rimOuter = createRoundedRectShape(W - 0.04, L - 0.04, cornerR - 0.015);
+      const rimInner = createRoundedRectPath(0, 0, W - 0.145, L - 0.145, cornerR - 0.045);
+      rimOuter.holes.push(rimInner);
+      const rimGeo = new THREE.ExtrudeGeometry(rimOuter, {
+        depth: 0.014,
+        bevelEnabled: true,
+        bevelThickness: 0.006,
+        bevelSize: 0.006,
+        bevelSegments: 3,
+        curveSegments: 24,
+      });
+      rimGeo.rotateX(-Math.PI / 2);
+      const rimMesh = new THREE.Mesh(rimGeo, mattePlasticMat);
+      rimMesh.position.y = 0.41;
+      rimMesh.castShadow = true;
+      rimMesh.receiveShadow = true;
+      rimMesh.name = 'Top_Raised_Border';
+      trackerGroup.add(rimMesh);
+
+      // 5. Recessed inner top panel with high-res procedural CanvasTexture
+      const topTex = createTopPanelTexture();
+      const topPanelMat = new THREE.MeshStandardMaterial({
+        map: topTex,
+        roughness: 0.74,
+        metalness: 0.06,
+        bumpMap: grainTex,
+        bumpScale: 0.0018,
+      });
+
+      const panelW = W - 0.14;
+      const panelL = L - 0.14;
+      const panelGeo = new THREE.PlaneGeometry(panelW, panelL);
+      panelGeo.rotateX(-Math.PI / 2);
+      const panelMesh = new THREE.Mesh(panelGeo, topPanelMat);
+      panelMesh.position.y = 0.416;
+      panelMesh.receiveShadow = true;
+      panelMesh.name = 'Top_Graphic_Panel';
+      trackerGroup.add(panelMesh);
+
+      // 6. Physical LED Indicator Pills (STATUS green & GPS blue)
+      statusLedMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x10b981,
+        emissiveIntensity: 2.2,
+        roughness: 0.25,
+        metalness: 0.1,
+      });
+      gpsLedMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 2.2,
+        roughness: 0.25,
+        metalness: 0.1,
+      });
+
+      const ledGeo = new THREE.BoxGeometry(0.042, 0.006, 0.018);
+      // Map UV coordinates of STATUS & GPS pills onto world space of panelMesh
+      const statusX = (0.65 - 0.5) * panelW + 0.021;
+      const statusZ = (0.205 - 0.5) * panelL;
+      const gpsZ = (0.285 - 0.5) * panelL;
+
+      const statusLed = new THREE.Mesh(ledGeo, statusLedMat);
+      statusLed.position.set(statusX, 0.418, statusZ);
+      statusLed.name = 'LED_Status';
+      trackerGroup.add(statusLed);
+
+      const gpsLed = new THREE.Mesh(ledGeo, gpsLedMat);
+      gpsLed.position.set(statusX, 0.418, gpsZ);
+      gpsLed.name = 'LED_GPS';
+      trackerGroup.add(gpsLed);
+
+      // Subtle localized LED glow lights
+      statusPointLight = new THREE.PointLight(0x10b981, 0.18, 0.45);
+      statusPointLight.position.set(statusX, 0.46, statusZ);
+      trackerGroup.add(statusPointLight);
+
+      gpsPointLight = new THREE.PointLight(0x38bdf8, 0.18, 0.45);
+      gpsPointLight.position.set(statusX, 0.46, gpsZ);
+      trackerGroup.add(gpsPointLight);
+
+      // 7. Mounting Flange Tabs (front +Z and back -Z) with holes, slots & ribs
+      function createMountingFlange(zSign) {
+        const flangeGroup = new THREE.Group();
+        flangeGroup.name = zSign > 0 ? 'Flange_Front' : 'Flange_Back';
+
+        const fW = 0.62;
+        const fD = 0.17;
+        const fShape = createRoundedRectShape(fW, fD, 0.045);
+
+        // Center circular screw hole
+        const centerHole = new THREE.Path();
+        centerHole.absarc(0, 0.005, 0.038, 0, Math.PI * 2, true);
+        fShape.holes.push(centerHole);
+
+        // Two elongated side slots
+        const leftSlot = createRoundedRectPath(-0.175, 0.005, 0.135, 0.034, 0.016);
+        const rightSlot = createRoundedRectPath(0.175, 0.005, 0.135, 0.034, 0.016);
+        fShape.holes.push(leftSlot, rightSlot);
+
+        const fGeo = new THREE.ExtrudeGeometry(fShape, {
+          depth: 0.036,
+          bevelEnabled: true,
+          bevelThickness: 0.006,
+          bevelSize: 0.006,
+          bevelSegments: 2,
+          curveSegments: 18,
+        });
+        fGeo.rotateX(-Math.PI / 2);
+
+        const fMesh = new THREE.Mesh(fGeo, mattePlasticMat);
+        fMesh.position.set(0, 0.006, zSign * (L / 2 + fD / 2 - 0.02));
+        fMesh.castShadow = true;
+        fMesh.receiveShadow = true;
+        flangeGroup.add(fMesh);
+
+        // Reinforcing ribs connecting flange to body wall
+        const ribGeo = new THREE.BoxGeometry(0.022, 0.075, 0.075);
+        const ribPositionsX = [-0.21, -0.14, 0.14, 0.21];
+        ribPositionsX.forEach((rx) => {
+          const rib = new THREE.Mesh(ribGeo, mattePlasticMat);
+          rib.position.set(rx, 0.068, zSign * (L / 2 + 0.022));
+          rib.castShadow = true;
+          flangeGroup.add(rib);
+        });
+
+        return flangeGroup;
+      }
+
+      trackerGroup.add(createMountingFlange(1));
+      trackerGroup.add(createMountingFlange(-1));
+
+      // 8. Recessed rectangular clip slots on each long side (±X) near the bottom
+      const slotGeo = new THREE.BoxGeometry(0.035, 0.095, 0.16);
+      const sideX = W / 2 + 0.002;
+      const slotZs = [-0.34, 0.34];
+      [-1, 1].forEach((xSign) => {
+        slotZs.forEach((sz, idx) => {
+          const slot = new THREE.Mesh(slotGeo, darkSeamMat);
+          slot.position.set(xSign * sideX, 0.055, sz);
+          slot.name = `Side_Clip_Slot_${xSign > 0 ? 'R' : 'L'}_${idx}`;
+          trackerGroup.add(slot);
+        });
+      });
+
+      productGroup.add(trackerGroup);
+
+      // -----------------------------------------------------------------------
+      // B. DETACHABLE MAGNETIC MOUNTING BRACKET
+      // Sits flush underneath the tracker (y: -0.055 to 0.0) when attached
+      // -----------------------------------------------------------------------
+      bracketGroup = new THREE.Group();
+      bracketGroup.name = 'Magnetic_Mounting_Bracket';
+
+      const plateH = 0.048;
+      const plateShape = createRoundedRectShape(W + 0.01, L + 0.01, cornerR);
+
+      // 2 small centerline holes on the bracket
+      const holeFront = new THREE.Path();
+      holeFront.absarc(0, 0.45, 0.028, 0, Math.PI * 2, true);
+      const holeBack = new THREE.Path();
+      holeBack.absarc(0, -0.45, 0.028, 0, Math.PI * 2, true);
+      plateShape.holes.push(holeFront, holeBack);
+
+      const plateGeo = new THREE.ExtrudeGeometry(plateShape, {
+        depth: plateH,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.008,
+        bevelSegments: 3,
+        curveSegments: 24,
+      });
+      plateGeo.rotateX(-Math.PI / 2);
+
+      const plateMesh = new THREE.Mesh(plateGeo, bracketPlasticMat);
+      plateMesh.position.y = -plateH - 0.008;
+      plateMesh.castShadow = true;
+      plateMesh.receiveShadow = true;
+      plateMesh.name = 'Bracket_Base_Plate';
+      bracketGroup.add(plateMesh);
+
+      // Underside: 6 shiny brushed-silver circular magnets in 2 parallel rows of 3
+      const magnetRadius = 0.088;
+      const magnetGeo = new THREE.CylinderGeometry(magnetRadius, magnetRadius, 0.014, 32);
+      const dimpleOuterGeo = new THREE.CylinderGeometry(0.024, 0.018, 0.016, 20);
+      const dimpleInnerGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.017, 16);
+
+      const magXs = [-0.215, 0.215];
+      const magZs = [-0.27, 0.0, 0.27];
+
+      magXs.forEach((mx, xi) => {
+        magZs.forEach((mz, zi) => {
+          const magGroup = new THREE.Group();
+          magGroup.name = `Magnet_${xi}_${zi}`;
+
+          const disc = new THREE.Mesh(magnetGeo, silverMagnetMat);
+          disc.castShadow = true;
+          disc.receiveShadow = true;
+          magGroup.add(disc);
+
+          // Tiny center countersunk dimple
+          const dimple = new THREE.Mesh(dimpleOuterGeo, darkSeamMat);
+          dimple.position.y = -0.001;
+          magGroup.add(dimple);
+
+          const screwHead = new THREE.Mesh(dimpleInnerGeo, silverMagnetMat);
+          screwHead.position.y = -0.0015;
+          magGroup.add(screwHead);
+
+          magGroup.position.set(mx, -plateH - 0.016, mz);
+          bracketGroup.add(magGroup);
+        });
+      });
+
+      // Underside: 4 matte dark-grey circular rubberized anti-slip pads near corners
+      const padGeo = new THREE.CylinderGeometry(0.075, 0.078, 0.018, 28);
+      const padXs = [-0.33, 0.33];
+      const padZs = [-0.47, 0.47];
+      padXs.forEach((px, xi) => {
+        padZs.forEach((pz, zi) => {
+          const pad = new THREE.Mesh(padGeo, rubberPadMat);
+          pad.position.set(px, -plateH - 0.018, pz);
+          pad.castShadow = true;
+          pad.receiveShadow = true;
+          pad.name = `AntiSlip_Pad_${xi}_${zi}`;
+          bracketGroup.add(pad);
+        });
+      });
+
+      // 4 L-shaped hook clips (2 on each long side) extending upward to engage tracker cutouts
+      function createHookClip(xSign, zPos, idx) {
+        const clipGroup = new THREE.Group();
+        clipGroup.name = `Bracket_Clip_${xSign > 0 ? 'R' : 'L'}_${idx}`;
+
+        // Vertical stem
+        const stemGeo = new THREE.BoxGeometry(0.024, 0.115, 0.125);
+        const stem = new THREE.Mesh(stemGeo, bracketPlasticMat);
+        stem.position.set(xSign * (W / 2 + 0.004), 0.032, zPos);
+        stem.castShadow = true;
+        clipGroup.add(stem);
+
+        // Inward L-hook latch
+        const hookGeo = new THREE.BoxGeometry(0.042, 0.026, 0.125);
+        const hook = new THREE.Mesh(hookGeo, bracketPlasticMat);
+        hook.position.set(xSign * (W / 2 - 0.014), 0.078, zPos);
+        hook.castShadow = true;
+        clipGroup.add(hook);
+
+        return clipGroup;
+      }
+
+      [-1, 1].forEach((xSign) => {
+        slotZs.forEach((sz, idx) => {
+          bracketGroup.add(createHookClip(xSign, sz, idx));
+        });
+      });
+
+      productGroup.add(bracketGroup);
+      scene.add(productGroup);
+    }
+
+    // =========================================================================
+    // 5. STUDIO SCENE, LIGHTING & RENDERER SETUP
+    // =========================================================================
+
+    function init() {
+      scene = new THREE.Scene();
+
+      // Camera
+      const aspect = window.innerWidth / window.innerHeight;
+      camera = new THREE.PerspectiveCamera(36, aspect, 0.05, 50);
+      camera.position.copy(CAMERA_PRESETS.threeQuarter.pos);
+
+      // Renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Studio Environment Reflections (makes brushed-silver magnets & chamfered edges gleam)
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTexture;
+      pmremGenerator.dispose();
+
+      // Three-Point Studio Lighting + Rim + Underside Fill
+      const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.35);
+      scene.add(ambientLight);
+
+      // Key Light (warm-neutral)
+      const keyLight = new THREE.DirectionalLight(0xfff8f0, 2.2);
+      keyLight.position.set(3.2, 4.5, 2.8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 14;
+      const d = 2.2;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.radius = 4;
+      scene.add(keyLight);
+
+      // Fill Light (cool soft)
+      const fillLight = new THREE.DirectionalLight(0xbfdbfe, 0.9);
+      fillLight.position.set(-3.5, 2.0, -1.5);
+      scene.add(fillLight);
+
+      // Rim Light (crisp silhouette separation for matte black hardware)
+      const rimLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+      rimLight.position.set(-1.0, 2.6, -4.0);
+      scene.add(rimLight);
+
+      // Subtle underside bounce so magnets read clearly from below
+      const bottomFill = new THREE.DirectionalLight(0xe2e8f0, 0.75);
+      bottomFill.position.set(1.2, -3.5, 1.5);
+      scene.add(bottomFill);
+
+      // Soft Contact Shadow Plane
+      const shadowGeo = new THREE.PlaneGeometry(8, 8);
+      shadowGeo.rotateX(-Math.PI / 2);
+      const shadowMat = new THREE.ShadowMaterial({ opacity: 0.42 });
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowPlane.position.y = -0.085;
+      shadowPlane.receiveShadow = true;
+      scene.add(shadowPlane);
+
+      // OrbitControls
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 1.1;
+      controls.maxDistance = 6.5;
+      controls.target.copy(CAMERA_PRESETS.threeQuarter.target);
+      controls.update();
+
+      // Cancel preset animation if user manually interacts
+      controls.addEventListener('start', () => {
+        state.camAnimating = false;
+      });
+
+      // Build 3D Hardware
+      buildProductModel();
+
+      // Wire up UI
+      setupUI();
+
+      // Embed mode: auto-rotate, no zoom/pan (so the host page can still scroll)
+      if (EMBED) {
+        state.autoRotate = true;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.6;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+      }
+
+      fitEmbedCamera();
+
+      // Resize Handler
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    // Embed mode: pull the camera back in narrow/tall frames so the whole model stays in view
+    function fitEmbedCamera() {
+      if (!EMBED) return;
+      const preset = CAMERA_PRESETS.threeQuarter;
+      const baseDist = preset.pos.distanceTo(preset.target);
+      const dist = baseDist * Math.max(1, 1.25 / camera.aspect);
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      camera.position.copy(controls.target).addScaledVector(dir, dist);
+      controls.maxDistance = Math.max(controls.maxDistance, dist);
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      fitEmbedCamera();
+    }
+
+    // =========================================================================
+    // 6. UI INTERACTIONS & GLB EXPORTER
+    // =========================================================================
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function animateCameraTo(presetKey) {
+      const preset = CAMERA_PRESETS[presetKey];
+      if (!preset) return;
+
+      state.camStartPos.copy(camera.position);
+      state.camEndPos.copy(preset.pos);
+      state.targetStartPos.copy(controls.target);
+      state.targetEndPos.copy(preset.target);
+      state.camAnimProgress = 0;
+      state.camAnimating = true;
+    }
+
+    function setBracketMode(mode) {
+      state.bracketMode = mode;
+      const statusLabel = document.getElementById('bracket-status-label');
+
+      // Update active button styling
+      document.querySelectorAll('.bracket-btn').forEach((btn) => {
+        if (btn.dataset.state === mode) {
+          btn.classList.add('seg-btn-active');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('seg-btn-active');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      if (mode === 'attached') {
+        bracketGroup.visible = true;
+        state.bracketTargetPos.set(0, 0, 0);
+        state.bracketTargetRot.set(0, 0, 0);
+        statusLabel.textContent = 'Attached';
+      } else if (mode === 'exploded') {
+        bracketGroup.visible = true;
+        // Drop down, slide out to the left, and tilt slightly to showcase the 6 magnets
+        state.bracketTargetPos.set(-0.92, -0.18, 0.12);
+        state.bracketTargetRot.set(0.28, 0.15, -0.32);
+        statusLabel.textContent = 'Exploded';
+      } else if (mode === 'none') {
+        bracketGroup.visible = false;
+        statusLabel.textContent = 'Hidden';
+      }
+    }
+
+    function exportGLB() {
+      const btnText = document.getElementById('export-btn-text');
+      btnText.textContent = 'Generating .GLB...';
+
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        productGroup,
+        (result) => {
+          const blob = new Blob([result], { type: 'model/gltf-binary' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.style.display = 'none';
+          link.href = url;
+          link.download = 'webfleet-link-330.glb';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          btnText.textContent = 'Export .GLB Model';
+          showToast('Downloaded webfleet-link-330.glb');
+        },
+        (error) => {
+          console.error('GLTFExporter error:', error);
+          btnText.textContent = 'Export .GLB Model';
+          showToast('Export failed — see console');
+        },
+        { binary: true }
+      );
+    }
+
+    function setupUI() {
+      // Bracket state buttons
+      document.querySelectorAll('.bracket-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setBracketMode(btn.dataset.state));
+      });
+
+      // Camera view presets
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => animateCameraTo(btn.dataset.view));
+      });
+
+      // LEDs toggle
+      const btnLeds = document.getElementById('btn-toggle-leds');
+      const ledLabel = document.getElementById('led-label');
+      const ledDot = document.getElementById('led-dot');
+      btnLeds.addEventListener('click', () => {
+        state.ledsOn = !state.ledsOn;
+        if (state.ledsOn) {
+          ledLabel.textContent = 'ON';
+          ledLabel.className = 'text-[11px] font-semibold text-emerald-400';
+          ledDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        } else {
+          ledLabel.textContent = 'OFF';
+          ledLabel.className = 'text-[11px] font-semibold text-slate-400';
+          ledDot.className = 'w-2 h-2 rounded-full bg-slate-600';
+        }
+      });
+
+      // Auto-Rotate toggle
+      const btnRotate = document.getElementById('btn-toggle-rotate');
+      const rotateLabel = document.getElementById('rotate-label');
+      btnRotate.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        controls.autoRotate = state.autoRotate;
+        controls.autoRotateSpeed = 1.6;
+        if (state.autoRotate) {
+          rotateLabel.textContent = 'ON';
+          rotateLabel.className = 'text-[11px] font-semibold text-emerald-400';
+        } else {
+          rotateLabel.textContent = 'OFF';
+          rotateLabel.className = 'text-[11px] font-semibold text-slate-400';
+        }
+      });
+
+      // Export .GLB button
+      document.getElementById('btn-export-glb').addEventListener('click', exportGLB);
+    }
+
+    // =========================================================================
+    // 7. ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // 1. Smoothly interpolate bracket position & rotation
+      if (bracketGroup && bracketGroup.visible) {
+        bracketGroup.position.lerp(state.bracketTargetPos, 0.09);
+        bracketGroup.rotation.x += (state.bracketTargetRot.x - bracketGroup.rotation.x) * 0.09;
+        bracketGroup.rotation.y += (state.bracketTargetRot.y - bracketGroup.rotation.y) * 0.09;
+        bracketGroup.rotation.z += (state.bracketTargetRot.z - bracketGroup.rotation.z) * 0.09;
+      }
+
+      // 2. Gentle LED pulse animation
+      if (statusLedMat && gpsLedMat) {
+        if (state.ledsOn) {
+          const statusPulse = 1.5 + Math.sin(elapsed * 2.6) * 0.9;
+          const gpsPulse = 1.5 + Math.sin(elapsed * 2.6 - 1.1) * 0.9;
+          statusLedMat.emissiveIntensity = statusPulse;
+          gpsLedMat.emissiveIntensity = gpsPulse;
+          statusPointLight.intensity = 0.12 + Math.sin(elapsed * 2.6) * 0.07;
+          gpsPointLight.intensity = 0.12 + Math.sin(elapsed * 2.6 - 1.1) * 0.07;
+        } else {
+          statusLedMat.emissiveIntensity = 0.0;
+          gpsLedMat.emissiveIntensity = 0.0;
+          statusPointLight.intensity = 0.0;
+          gpsPointLight.intensity = 0.0;
+        }
+      }
+
+      // 3. Smooth camera preset transition
+      if (state.camAnimating) {
+        state.camAnimProgress = Math.min(state.camAnimProgress + 0.045, 1);
+        // Cubic ease-out
+        const t = 1 - Math.pow(1 - state.camAnimProgress, 3);
+        camera.position.lerpVectors(state.camStartPos, state.camEndPos, t);
+        controls.target.lerpVectors(state.targetStartPos, state.targetEndPos, t);
+        if (state.camAnimProgress >= 1) {
+          state.camAnimating = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Start after window load
+    window.addEventListener('load', () => {
+      init();
+      animate();
+    });
+  </script>
+</body>
+</html>
