@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
-import { Github, Linkedin, Mail, Facebook } from "lucide-react";
+import { Github, Linkedin, Mail, Facebook, ChevronsDown } from "lucide-react";
 
 // Helper component for typewriter effect
 const TypewriterText = ({ phrases }: { phrases: string[] }) => {
@@ -67,9 +67,29 @@ export default function Overlay() {
     const opacity3 = useTransform(scrollYProgress, [0.5, 0.6, 0.7, 0.8], [0, 1, 1, 0]);
     const y3 = useTransform(scrollYProgress, [0.5, 0.8], ["50%", "-50%"]);
 
+    // Skip link fades out as the intro ends
+    const skipOpacity = useTransform(scrollYProgress, [0, 0.8, 0.9], [1, 1, 0]);
+    const skipIntro = () => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById("about")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    };
+
     return (
-        <div ref={containerRef} className="absolute top-0 left-0 w-full h-[500vh] pointer-events-none z-10">
+        <div ref={containerRef} className="absolute top-0 left-0 w-full h-[250vh] md:h-[300vh] pointer-events-none z-10">
             <div className="sticky top-0 h-screen w-full flex flex-col justify-end items-end px-4 sm:px-6 md:px-10 xl:px-16 pb-20 sm:pb-24 md:pb-28">
+
+                {/* Skip intro — top-left, opposite the header buttons */}
+                <motion.button
+                    style={{ opacity: skipOpacity }}
+                    onClick={skipIntro}
+                    aria-label="Skip intro"
+                    className="pointer-events-auto absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-full border border-white/10 bg-[#080808]/60 backdrop-blur-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors text-sm font-medium shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+                >
+                    {/* Short label on phones so it clears the header buttons */}
+                    <span aria-hidden className="sm:hidden">Skip</span>
+                    <span aria-hidden className="hidden sm:inline">Skip intro</span>
+                    <ChevronsDown aria-hidden size={16} strokeWidth={1.75} />
+                </motion.button>
 
                 {/* Section 1 — name & social, positioned at bottom-right to clear the face */}
                 <motion.div

@@ -134,7 +134,7 @@ export default function ScrollyCanvas() {
     }, [frameIndex]);
 
     return (
-        <div ref={containerRef} className="relative h-[500vh] w-full bg-[#121212]">
+        <div ref={containerRef} className="relative h-[250vh] md:h-[300vh] w-full bg-[#121212]">
             <div
                 className="sticky top-0 left-0 h-screen w-full overflow-hidden bg-cover bg-center"
                 style={{ backgroundImage: `url(${HERO_POSTER})` }}
