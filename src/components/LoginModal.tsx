@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { signInWithPopup, signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithPopup, signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth, googleProvider } from "../lib/firebase";
 
 interface LoginModalProps {
@@ -13,6 +13,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const emailRef = useRef<HTMLInputElement>(null);
 
     if (!isOpen) return null;
 
@@ -26,6 +28,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+        setNotice(null);
         setLoading(true);
 
         const formData = new FormData(e.target as HTMLFormElement);
@@ -34,10 +37,29 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
         try {
             await signInWithEmailAndPassword(auth, email, password);
-            onClose();
             router.push("/dashboard");
         } catch (err: unknown) {
             setError((err as Error).message || "Failed to sign in");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleForgotPassword = async () => {
+        setError(null);
+        setNotice(null);
+        const email = emailRef.current?.value.trim();
+        if (!email) {
+            setError("Enter your email address first, then choose Forgot.");
+            emailRef.current?.focus();
+            return;
+        }
+        setLoading(true);
+        try {
+            await sendPasswordResetEmail(auth, email);
+            setNotice(`If an account exists for ${email}, a reset link is on its way.`);
+        } catch (err: unknown) {
+            setError((err as Error).message || "Could not send the reset email");
         } finally {
             setLoading(false);
         }
@@ -48,7 +70,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         setLoading(true);
         try {
             await signInWithPopup(auth, googleProvider);
-            onClose();
             router.push("/dashboard");
         } catch (err: unknown) {
             setError((err as Error).message || "Failed to sign in with Google");
@@ -86,7 +107,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                     </div>
                                 </div>
                                 <h2 className="text-2xl font-bold tracking-tight text-[#e5e2e1]">Welcome back</h2>
-                                <p className="text-[#c5c6cc] text-sm">Log in to your DASHBOARD account to continue.</p>
+                                <p className="text-[#c5c6cc] text-sm">Sign in to your dashboard.</p>
                             </div>
 
                             {/* Social Login Cluster */}
@@ -104,20 +125,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                     </svg>
                                     <span className="text-sm font-medium">Continue with Google</span>
                                 </button>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <button className="flex items-center justify-center gap-2 h-12 bg-[#2a2a2a] hover:bg-[#393939] text-[#e5e2e1] rounded-lg transition-all duration-300 border border-[#45474c]/20 group">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 group-hover:scale-110 transition-transform">
-                                          <path fillRule="evenodd" d="M14.447 3.026a.75.75 0 0 1 .527.921l-4.5 16.5a.75.75 0 0 1-1.448-.394l4.5-16.5a.75.75 0 0 1 .921-.527ZM16.72 6.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06L21.44 12l-4.72-4.72a.75.75 0 0 1 0-1.06Zm-9.44 0a.75.75 0 0 1 0 1.06L2.56 12l4.72 4.72a.75.75 0 0 1-1.06 1.06L.97 12.53a.75.75 0 0 1 0-1.06l5.25-5.25a.75.75 0 0 1 1.06 0Z" clipRule="evenodd" />
-                                        </svg>
-                                        <span className="text-xs font-medium uppercase tracking-wider">GitHub</span>
-                                    </button>
-                                    <button className="flex items-center justify-center gap-2 h-12 bg-[#2a2a2a] hover:bg-[#393939] text-[#e5e2e1] rounded-lg transition-all duration-300 border border-[#45474c]/20 group">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 group-hover:scale-110 transition-transform">
-                                          <path fillRule="evenodd" d="M8.25 10.5a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0Zm-2.47 10.697a11.965 11.965 0 0 0 12.44 0c-.06-.06-.118-.124-.176-.188-1.554-1.745-3.818-2.76-6.234-2.76-2.416 0-4.68 1.015-6.234 2.76-.058.064-.116.128-.176.188Z" clipRule="evenodd" />
-                                        </svg>
-                                        <span className="text-xs font-medium uppercase tracking-wider">LinkedIn</span>
-                                    </button>
-                                </div>
                             </div>
 
                             {/* Divider */}
@@ -129,6 +136,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                             {/* Email Form */}
                             <form onSubmit={handleLogin} className="space-y-5">
+                                {notice && (
+                                    <div role="status" className="bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-sm p-3 rounded-lg text-center">
+                                        {notice}
+                                    </div>
+                                )}
                                 {error && (
                                     <div className="bg-red-500/10 border border-red-500/50 text-red-500 text-sm p-3 rounded-lg text-center">
                                         {error}
@@ -149,13 +161,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                             name="email" 
                                             placeholder="name@company.com" 
                                             type="email"
+                                            ref={emailRef}
+                                            required
+                                            autoComplete="email"
                                         />
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
                                     <div className="flex justify-between items-center ml-1">
                                         <label className="text-xs uppercase tracking-widest text-[#c5c6cc]" htmlFor="password">Password</label>
-                                        <a className="text-[10px] uppercase tracking-widest text-[#c0c7d6] hover:text-[#e5e2e1] transition-colors" href="#">Forgot?</a>
+                                        <button type="button" onClick={handleForgotPassword} disabled={loading} className="text-[10px] uppercase tracking-widest text-[#c0c7d6] hover:text-[#e5e2e1] transition-colors disabled:opacity-50">Forgot?</button>
                                     </div>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -169,6 +184,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                             name="password" 
                                             placeholder="••••••••" 
                                             type="password"
+                                            required
+                                            autoComplete="current-password"
                                         />
                                     </div>
                                 </div>
@@ -178,13 +195,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                             </form>
                         </div>
 
-                        {/* Footer */}
-                        <div className="bg-[#1c1b1b] py-6 px-10 flex justify-center">
-                            <p className="text-xs text-[#c5c6cc]">
-                                Don&apos;t have an account? 
-                                <a className="text-[#c0c7d6] font-semibold hover:underline ml-1" href="#">Create one now</a>
-                            </p>
-                        </div>
                     </motion.div>
                 </motion.div>
             )}
