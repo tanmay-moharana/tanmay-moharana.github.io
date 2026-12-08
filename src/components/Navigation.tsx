@@ -95,7 +95,7 @@ export default function Navigation() {
                         className={`relative flex items-center justify-center rounded-full transition-colors ${
                             activeSection === item.id
                                 ? "text-[#1a1a2e] dark:text-white"
-                                : "text-[#1a1a2e]/40 hover:text-[#1a1a2e]/80 dark:text-white/40 dark:hover:text-white/80"
+                                : "text-[#1a1a2e]/65 hover:text-[#1a1a2e]/90 dark:text-white/60 dark:hover:text-white/90"
                         } px-2 py-2 sm:px-3 sm:py-2 md:px-4 md:py-2`}
                     >
                         {activeSection === item.id && (

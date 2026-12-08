@@ -11,6 +11,7 @@ import Recommendations from "@/components/Recommendations";
 import ContactHeader from "@/components/ContactHeader";
 import AmbientBackground from "@/components/AmbientBackground";
 import ScrollProgress from "@/components/ScrollProgress";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Home() {
   return (
@@ -48,11 +49,7 @@ export default function Home() {
         <Recommendations />
       </div>
 
-      <footer className="py-12 border-t border-gray-200 dark:border-white/5 text-center text-[#4a4a5a]/50 dark:text-white/30 bg-[#f0efec] dark:bg-[#060606] text-sm">
-        <p className="hover:text-[#4a4a5a] dark:hover:text-white/60 transition-colors cursor-pointer tracking-wider">
-          © {new Date().getFullYear()} Tanmay Moharana. All rights reserved.
-        </p>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
