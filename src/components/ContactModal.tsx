@@ -72,6 +72,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     onClick={onClose}
                 />
                 <motion.div 
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="contact-title"
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -80,10 +83,10 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     <div className="p-8">
                         <div className="flex justify-between items-start mb-6">
                             <div>
-                                <h2 className="text-2xl font-bold text-[#1a1a2e] dark:text-[#e5e2e1] tracking-tight">Get in touch</h2>
+                                <h2 id="contact-title" className="text-2xl font-bold text-[#1a1a2e] dark:text-[#e5e2e1] tracking-tight">Get in touch</h2>
                                 <p className="text-sm text-gray-500 dark:text-[#6b7280] mt-1">Send an email directly to my primary inbox.</p>
                             </div>
-                            <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 text-gray-400 transition-colors">
+                            <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 text-gray-400 transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                 </svg>
@@ -104,8 +107,11 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Name</label>
+                                        <label htmlFor="contact-name" className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Name</label>
                                         <input 
+                                            id="contact-name"
+                                            autoFocus
+                                            autoComplete="name"
                                             type="text" 
                                             required
                                             value={name}
@@ -115,8 +121,10 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Email</label>
+                                        <label htmlFor="contact-email" className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Email</label>
                                         <input 
+                                            id="contact-email"
+                                            autoComplete="email"
                                             type="email" 
                                             required
                                             value={email}
@@ -127,8 +135,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Message</label>
+                                    <label htmlFor="contact-message" className="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#6b7280]">Message</label>
                                     <textarea 
+                                        id="contact-message"
                                         required
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}

@@ -44,7 +44,7 @@ export default function Analytics() {
     const activityPercentage = Math.min(Math.round((activityCount / activityGoal) * 100), 100);
 
     return (
-        <div className="lg:col-span-4 bg-[#0e0e0e] rounded-xl p-8 border border-[#ffffff0a] flex flex-col justify-between">
+        <div id="analytics" className="lg:col-span-4 bg-[#0e0e0e] rounded-xl p-8 border border-[#ffffff0a] flex flex-col justify-between scroll-mt-28">
             <div>
                 <h3 className="text-lg font-semibold text-[#c0c7d6] mb-1">Developer Metrics</h3>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#6b7280]">Live GitHub Integration / @{settings?.githubUsername || '...'}</p>
