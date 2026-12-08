@@ -94,7 +94,7 @@ export default function KanbanBoard() {
     ];
 
     return (
-        <section className="space-y-6 select-none">
+        <section id="board" className="space-y-6 select-none scroll-mt-28">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <h3 className="text-lg font-semibold text-[#c0c7d6]">Activities</h3>
