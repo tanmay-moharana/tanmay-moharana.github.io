@@ -36,14 +36,14 @@ export default function Home() {
       <div id="experience">
         <Experience />
       </div>
+      <div id="projects">
+        <Projects />
+      </div>
       <div id="research">
         <PatentsResearch />
       </div>
       <div id="awards">
         <HonorsAwards />
-      </div>
-      <div id="projects">
-        <Projects />
       </div>
       <div id="recommendations">
         <Recommendations />

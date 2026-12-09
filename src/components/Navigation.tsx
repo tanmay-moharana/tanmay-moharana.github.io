@@ -13,9 +13,9 @@ export default function Navigation() {
         { id: "about", label: "About", icon: User },
         { id: "skills", label: "Skills", icon: Wrench },
         { id: "experience", label: "Experience", icon: Briefcase },
+        { id: "projects", label: "Work", icon: FolderOpen },
         { id: "research", label: "Research", icon: BookOpen },
         { id: "awards", label: "Awards", icon: Trophy },
-        { id: "projects", label: "Work", icon: FolderOpen },
         { id: "recommendations", label: "Kudos", icon: MessageSquare },
     ];
 
