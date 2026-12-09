@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ExternalLink, Github, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
+import { useAutoRotate, PauseButton } from "./useAutoRotate";
 import { motion } from "framer-motion";
 
 export default function Projects() {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isHovered, setIsHovered] = useState(false);
 
     const projects: {
         title: string;
@@ -72,18 +70,8 @@ export default function Projects() {
         },
     ];
 
-    useEffect(() => {
-        if (isHovered) return;
-
-        const interval = setInterval(() => {
-            setActiveIndex((prev) => (prev + 1) % projects.length);
-        }, 5000); 
-
-        return () => clearInterval(interval);
-    }, [isHovered, projects.length]);
-
-    const nextSlide = () => setActiveIndex((prev) => (prev + 1) % projects.length);
-    const prevSlide = () => setActiveIndex((prev) => (prev - 1 + projects.length) % projects.length);
+    const { activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
+        useAutoRotate(projects.length, 5000);
 
     return (
         <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
@@ -107,9 +95,9 @@ export default function Projects() {
                                cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" 
                                strokeDasharray={2 * Math.PI * 16}
                                initial={{ strokeDashoffset: 2 * Math.PI * 16 }}
-                               animate={{ strokeDashoffset: isHovered ? undefined : 0 }}
-                               transition={{ duration: 5, ease: "linear" }}
-                               key={activeIndex}
+                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 16 }}
+                               transition={{ duration: running ? 5 : 0, ease: "linear" }}
+                               key={`${activeIndex}-${running}`}
                            />
                         </svg>
                         <span className="absolute text-xs font-bold">{activeIndex + 1}/{projects.length}</span>
@@ -239,6 +227,8 @@ export default function Projects() {
                             }`}
                         />
                     ))}
+
+                    <PauseButton isPaused={isPaused} onToggle={togglePause} label="projects" />
                     
                     {/* Mobile Rotation Timer (Bottom) */}
                     <div className="md:hidden ml-2 flex items-center justify-center relative w-6 h-6">
@@ -248,9 +238,9 @@ export default function Projects() {
                                cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" 
                                strokeDasharray={2 * Math.PI * 10}
                                initial={{ strokeDashoffset: 2 * Math.PI * 10 }}
-                               animate={{ strokeDashoffset: isHovered ? undefined : 0 }}
-                               transition={{ duration: 5, ease: "linear" }}
-                               key={activeIndex}
+                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 10 }}
+                               transition={{ duration: running ? 5 : 0, ease: "linear" }}
+                               key={`${activeIndex}-${running}`}
                            />
                         </svg>
                     </div>

@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useAutoRotate, PauseButton } from "./useAutoRotate";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquareQuote, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function Recommendations() {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isHovered, setIsHovered] = useState(false);
 
     const recommendations = [
         {
@@ -35,16 +33,8 @@ export default function Recommendations() {
         }
     ];
 
-    useEffect(() => {
-        if (isHovered) return;
-        const interval = setInterval(() => {
-            setActiveIndex((prev) => (prev + 1) % recommendations.length);
-        }, 6000); // 6 seconds to give enough time to read
-        return () => clearInterval(interval);
-    }, [isHovered, recommendations.length]);
-
-    const nextSlide = () => setActiveIndex((prev) => (prev + 1) % recommendations.length);
-    const prevSlide = () => setActiveIndex((prev) => (prev - 1 + recommendations.length) % recommendations.length);
+    const { activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
+        useAutoRotate(recommendations.length, 6000);
 
     return (
         <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
@@ -68,9 +58,9 @@ export default function Recommendations() {
                                cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" 
                                strokeDasharray={2 * Math.PI * 16}
                                initial={{ strokeDashoffset: 2 * Math.PI * 16 }}
-                               animate={{ strokeDashoffset: isHovered ? undefined : 0 }}
-                               transition={{ duration: 6, ease: "linear" }}
-                               key={activeIndex}
+                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 16 }}
+                               transition={{ duration: running ? 6 : 0, ease: "linear" }}
+                               key={`${activeIndex}-${running}`}
                            />
                         </svg>
                         <span className="absolute text-xs font-bold">{activeIndex + 1}/{recommendations.length}</span>
@@ -151,6 +141,8 @@ export default function Recommendations() {
                             }`}
                         />
                     ))}
+
+                    <PauseButton isPaused={isPaused} onToggle={togglePause} label="recommendations" />
                     
                     {/* Mobile Rotation Timer (Bottom) */}
                     <div className="md:hidden ml-2 flex items-center justify-center relative w-6 h-6">
@@ -160,9 +152,9 @@ export default function Recommendations() {
                                cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" 
                                strokeDasharray={2 * Math.PI * 10}
                                initial={{ strokeDashoffset: 2 * Math.PI * 10 }}
-                               animate={{ strokeDashoffset: isHovered ? undefined : 0 }}
-                               transition={{ duration: 6, ease: "linear" }}
-                               key={activeIndex}
+                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 10 }}
+                               transition={{ duration: running ? 6 : 0, ease: "linear" }}
+                               key={`${activeIndex}-${running}`}
                            />
                         </svg>
                     </div>
