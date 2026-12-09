@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Trophy, Award, Star } from "lucide-react";
+import SectionHeader from "./SectionHeader";
 
 export default function HonorsAwards() {
     const awards = [
@@ -9,69 +10,51 @@ export default function HonorsAwards() {
             title: "Top 5 Finalist - EIT Jumpstarter 2019",
             organization: "Hermit Labs (out of 70 European startups)",
             date: "11/2019",
-            icon: Trophy,
-            iconClass: "text-yellow-600 dark:text-yellow-400",
-            bgClass: "bg-yellow-100 dark:bg-yellow-400/10",
-            borderClass: "border-yellow-200 dark:border-yellow-400/20"
+            icon: Trophy
         },
         {
             title: "Audience Award Nominee - futureSax-2019",
             organization: "Hermit Labs (20 startups from Saxony)",
             date: "06/2019",
-            icon: Award,
-            iconClass: "text-blue-600 dark:text-blue-400",
-            bgClass: "bg-blue-100 dark:bg-blue-400/10",
-            borderClass: "border-blue-200 dark:border-blue-400/20"
+            icon: Award
         },
         {
             title: "Design Innovation Workshop - MIT Media Lab",
             organization: "Selected from 50,000+ applicants in India",
             date: "01/2015",
-            icon: Star,
-            iconClass: "text-purple-600 dark:text-purple-400",
-            bgClass: "bg-purple-100 dark:bg-purple-400/10",
-            borderClass: "border-purple-200 dark:border-purple-400/20"
+            icon: Star
         }
     ];
 
     return (
-        <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
-            <div className="max-w-4xl mx-auto">
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6 }}
-                    className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-12 sm:mb-16 text-[#1a1a2e] dark:text-white"
-                >
-                    Honors & Awards
-                </motion.h2>
+        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
+            <div className="max-w-5xl mx-auto">
+                <SectionHeader index="06" eyebrow="Awards" title="Honors & awards" />
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
                     {awards.map((award, idx) => (
-                        <motion.div
-                            key={idx}
-                            initial={{ opacity: 0, y: 30 }}
+                        <motion.li
+                            key={award.title}
+                            initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-100px" }}
-                            transition={{ duration: 0.5, delay: idx * 0.15 }}
-                            className={`glass-card p-6 rounded-2xl border ${award.borderClass} hover:-translate-y-1 transition-transform duration-400 group flex flex-col items-start`}
+                            transition={{ duration: 0.5, delay: idx * 0.08 }}
+                            className="glass-card p-6 rounded-2xl flex flex-col"
                         >
-                            <div className={`p-4 rounded-xl ${award.bgClass} ${award.iconClass} mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                                <award.icon size={32} strokeWidth={1.5} />
+                            <div className="flex items-center justify-between mb-6">
+                                <span className="p-3 rounded-xl bg-accent-ink/10 dark:bg-accent/10 text-accent-ink dark:text-accent">
+                                    <award.icon aria-hidden size={24} strokeWidth={1.75} />
+                                </span>
+                                <span className="text-xs font-medium tracking-wider text-[#4a4a5a] dark:text-gray-400 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/10">
+                                    {award.date}
+                                </span>
                             </div>
-                            
-                            <div className="mt-auto w-full">
-                                <h3 className="text-xl font-bold text-[#1a1a2e] dark:text-white leading-tight mb-2">{award.title}</h3>
-                                <p className="text-[#4a4a5a]/70 dark:text-white/60 text-sm mb-4 leading-relaxed">{award.organization}</p>
-                                <div className="mt-auto flex justify-between items-center w-full pt-4 border-t border-gray-200 dark:border-white/10">
-                                    <span className="text-[#6b7280] dark:text-[#a1a1aa] text-sm font-medium tracking-wider">{award.date}</span>
-                                </div>
-                            </div>
-                        </motion.div>
+                            <h3 className="text-lg font-semibold text-[#1a1a2e] dark:text-white leading-snug mb-2">{award.title}</h3>
+                            <p className="text-sm text-[#4a4a5a] dark:text-gray-400 leading-relaxed">{award.organization}</p>
+                        </motion.li>
                     ))}
-                </div>
-            </div >
-        </section >
+                </ul>
+            </div>
+        </section>
     );
 }

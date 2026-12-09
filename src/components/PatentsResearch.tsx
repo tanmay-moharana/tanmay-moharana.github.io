@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Award, BookOpen } from "lucide-react";
+import SectionHeader from "./SectionHeader";
 
 export default function PatentsResearch() {
     const patents = [
@@ -20,76 +21,71 @@ export default function PatentsResearch() {
         { title: "Role of renewable energy in building a sustainable mining and mineral processing ecosystem.", journal: "Proceedings of International Conference on Mineral Processing Technology' MPT2017" },
     ];
 
+    // Every paper was presented at MPT, so the venue is named once and each item shows its year
+    const venueYear = (journal: string) => journal.match(/MPT\s?(\d{4})/)?.[1];
+
+    const column = (delay: number) => ({
+        initial: { opacity: 0, y: 24 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, margin: "-100px" },
+        transition: { duration: 0.6, delay },
+    });
+
+    const colHeading = "flex items-center gap-3 text-lg sm:text-xl font-semibold text-[#1a1a2e] dark:text-white";
+    const iconBox = "p-2 rounded-lg bg-accent-ink/10 dark:bg-accent/10 text-accent-ink dark:text-accent";
+    const count = "ml-auto text-sm font-medium text-[#4a4a5a] dark:text-gray-400";
+
     return (
-        <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
-            <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
+            <div className="max-w-5xl mx-auto">
+                <SectionHeader index="05" eyebrow="Research" title="Patents & publications" />
 
-                {/* Patents Column */}
-                <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6 }}
-                >
-                    <div className="flex items-center gap-4 mb-10">
-                        <div className="p-3 bg-black/5 dark:bg-white/10 rounded-xl text-[#1a1a2e] dark:text-white">
-                            <Award size={24} />
-                        </div>
-                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a1a2e] dark:text-white">Patents</h2>
-                    </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+                    {/* Patents */}
+                    <motion.div {...column(0)} className="glass-card rounded-2xl p-6 sm:p-7">
+                        <h3 className={colHeading}>
+                            <span className={iconBox}><Award aria-hidden size={18} strokeWidth={1.75} /></span>
+                            Patents
+                            <span className={count}>{patents.length}</span>
+                        </h3>
+                        <ul className="mt-5 divide-y divide-gray-200 dark:divide-white/10">
+                            {patents.map((patent) => (
+                                <li key={patent.id} className="py-4 first:pt-0 last:pb-0">
+                                    <p className="text-[15px] font-medium text-[#1a1a2e] dark:text-gray-100 leading-snug">
+                                        {patent.title.replace(/\.$/, "")}
+                                    </p>
+                                    <span className="mt-2 inline-block text-xs font-mono text-[#4a4a5a] dark:text-gray-400 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 rounded border border-gray-200 dark:border-white/10">
+                                        {patent.id}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </motion.div>
 
-                    <div className="space-y-6">
-                        {patents.map((patent, idx) => (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-50px" }}
-                                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                                className="glass-card p-6 rounded-2xl transition-transform duration-300 hover:-translate-y-1"
-                            >
-                                <h3 className="text-lg font-medium text-[#1a1a2e] dark:text-white mb-2 leading-snug">{patent.title}</h3>
-                                <span className="text-sm font-mono text-[#6b7280] dark:text-[#a1a1aa] bg-gray-200/60 dark:bg-black/50 px-3 py-1 rounded-md inline-block border border-gray-200 dark:border-white/10">
-                                    {patent.id}
-                                </span>
-                            </motion.div>
-                        ))}
-                    </div>
-                </motion.div>
-
-                {/* Research Column */}
-                <motion.div
-                    initial={{ opacity: 0, x: 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6 }}
-                >
-                    <div className="flex items-center gap-4 mb-10">
-                        <div className="p-3 bg-black/5 dark:bg-white/10 rounded-xl text-[#1a1a2e] dark:text-white">
-                            <BookOpen size={24} />
-                        </div>
-                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a1a2e] dark:text-white">Research</h2>
-                    </div>
-
-                    <div className="space-y-6">
-                        {research.map((item, idx) => (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-50px" }}
-                                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                                className="relative pl-6 before:absolute before:left-0 before:top-3 before:w-2 before:h-px before:bg-gray-400 dark:before:bg-white/30"
-                            >
-                                <h3 className="text-lg font-medium text-[#1a1a2e] dark:text-white mb-2 leading-snug">{item.title}</h3>
-                                <p className="text-sm text-[#6b7280] dark:text-[#a1a1aa] leading-relaxed italic border-l-2 border-gray-300 dark:border-white/20 pl-4 mt-3">
-                                    {item.journal}
-                                </p>
-                            </motion.div>
-                        ))}
-                    </div>
-                </motion.div>
-
+                    {/* Publications */}
+                    <motion.div {...column(0.1)} className="glass-card rounded-2xl p-6 sm:p-7">
+                        <h3 className={colHeading}>
+                            <span className={iconBox}><BookOpen aria-hidden size={18} strokeWidth={1.75} /></span>
+                            Publications
+                            <span className={count}>{research.length}</span>
+                        </h3>
+                        <p className="mt-3 text-sm text-[#4a4a5a] dark:text-gray-400">
+                            Presented at the International Conference on Mineral Processing Technology (MPT).
+                        </p>
+                        <ul className="mt-5 divide-y divide-gray-200 dark:divide-white/10">
+                            {research.map((item) => (
+                                <li key={item.title} className="py-4 first:pt-0 last:pb-0">
+                                    <p className="text-[15px] font-medium text-[#1a1a2e] dark:text-gray-100 leading-snug">
+                                        {item.title.replace(/\.$/, "")}
+                                    </p>
+                                    <span className="mt-2 inline-block text-xs font-medium text-accent-ink dark:text-accent">
+                                        MPT {venueYear(item.journal)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </motion.div>
+                </div>
             </div>
         </section>
     );

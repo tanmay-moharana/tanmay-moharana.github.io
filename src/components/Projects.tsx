@@ -3,6 +3,7 @@
 import { ExternalLink, Github, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useAutoRotate, PauseButton } from "./useAutoRotate";
+import SectionHeader from "./SectionHeader";
 import { motion } from "framer-motion";
 
 export default function Projects() {
@@ -74,20 +75,13 @@ export default function Projects() {
         useAutoRotate(projects.length, 5000);
 
     return (
-        <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
+        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
             <div className="max-w-5xl mx-auto">
-                <div className="flex items-center justify-between mb-12 sm:mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                        className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a1a2e] dark:text-white"
-                    >
-                        Projects
-                    </motion.h2>
-                    
-                    {/* Rotation Timer Indicator (Top Right) */}
+                <SectionHeader
+                    index="04"
+                    eyebrow="Work"
+                    title="Selected work"
+                    aside={
                     <div className="hidden md:flex items-center justify-center relative w-12 h-12">
                         <svg className="w-10 h-10 -rotate-90 text-[#1a1a2e] dark:text-white">
                            <circle cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" className="opacity-10" />
@@ -102,7 +96,8 @@ export default function Projects() {
                         </svg>
                         <span className="absolute text-xs font-bold">{activeIndex + 1}/{projects.length}</span>
                     </div>
-                </div>
+                    }
+                />
 
                 <div 
                     className="glass-card relative rounded-3xl overflow-hidden hover:shadow-[0_0_50px_rgba(139,147,255,0.18)] transition-all duration-500"

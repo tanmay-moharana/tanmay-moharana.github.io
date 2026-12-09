@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 
 import Image from 'next/image';
+import SectionHeader from "./SectionHeader";
 
 export default function Experience() {
     const experiences = [
@@ -51,17 +52,9 @@ export default function Experience() {
     ];
 
     return (
-        <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
-            <div className="max-w-4xl mx-auto">
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6 }}
-                    className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-12 sm:mb-16 text-[#1a1a2e] dark:text-white"
-                >
-                    Experience
-                </motion.h2>
+        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
+            <div className="max-w-5xl mx-auto">
+                <SectionHeader index="03" eyebrow="Experience" title="Career timeline" />
 
                 <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-300 dark:before:via-white/10 before:to-transparent">
                     {experiences.map((exp, idx) => (

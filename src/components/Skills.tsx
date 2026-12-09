@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SectionHeader from "./SectionHeader";
 import { Briefcase, BarChart3, Cloud, Code2, BadgeCheck } from "lucide-react";
 
 export default function Skills() {
@@ -14,26 +15,22 @@ export default function Skills() {
         {
             category: "Product Management",
             icon: Briefcase,
-            skills: "Productboard, Jira, Confluence, HubSpot, Figma, Pendo",
-            iconClass: "text-blue-600 dark:text-blue-400"
+            skills: "Productboard, Jira, Confluence, HubSpot, Figma, Pendo"
         },
         {
             category: "Data & Analytics",
             icon: BarChart3,
-            skills: "SQL, Python, R, Microsoft Power-BI, Azure Cloud, Tableau",
-            iconClass: "text-emerald-600 dark:text-emerald-400"
+            skills: "SQL, Python, R, Microsoft Power-BI, Azure Cloud, Tableau"
         },
         {
             category: "IIoT & Cloud",
             icon: Cloud,
-            skills: "Edge Computing, MQTT, REST APIs, Cellular IoT (LTE-M, NB-IoT), AWS IoT, Google Cloud, Firebase",
-            iconClass: "text-cyan-600 dark:text-cyan-400"
+            skills: "Edge Computing, MQTT, REST APIs, Cellular IoT (LTE-M, NB-IoT), AWS IoT, Google Cloud, Firebase"
         },
         {
             category: "Programming",
             icon: Code2,
-            skills: "Python, JavaScript/TypeScript, C/C++, HTML/CSS, Flutter",
-            iconClass: "text-violet-600 dark:text-violet-400"
+            skills: "Python, JavaScript/TypeScript, C/C++, HTML/CSS, Flutter"
         }
     ];
 
@@ -60,107 +57,89 @@ export default function Skills() {
         show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
     };
 
+    const subheading = "mb-5 text-lg sm:text-xl font-semibold text-[#1a1a2e] dark:text-white";
+
     return (
-        <section className="py-24 md:py-32 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
-            <div className="max-w-4xl mx-auto space-y-24">
-                
-                {/* Key Skills */}
-                <div>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 0.6 }}
-                        className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-10 text-[#1a1a2e] dark:text-white"
-                    >
-                        Key Skills
-                    </motion.h2>
+        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5">
+            <div className="max-w-5xl mx-auto">
+                <SectionHeader index="02" eyebrow="Skills" title="Skills & certifications" />
 
-                    <motion.div 
-                        variants={containerVariants}
-                        initial="hidden"
-                        whileInView="show"
-                        viewport={{ once: true, margin: "-100px" }}
-                        className="flex flex-wrap gap-3"
-                    >
-                        {keySkills.map((skill, idx) => (
-                            <motion.span
-                                key={idx}
-                                variants={itemVariants}
-                                className="px-5 py-2.5 rounded-full bg-black/[0.03] dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[#4a4a5a] dark:text-gray-300 text-sm font-medium hover:bg-black/[0.06] dark:hover:bg-white/10 hover:border-gray-300 dark:hover:border-white/20 hover:text-[#1a1a2e] dark:hover:text-white transition-all duration-300 cursor-default"
-                            >
-                                {skill}
-                            </motion.span>
-                        ))}
-                    </motion.div>
-                </div>
-
-                {/* Technical Skills */}
-                <div>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 0.6 }}
-                        className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-10 text-[#1a1a2e] dark:text-white"
-                    >
-                        Technical Skills
-                    </motion.h2>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {techSkills.map((tech, idx) => (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-100px" }}
-                                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                                className="glass-card p-6 rounded-2xl transition-transform duration-400 hover:-translate-y-1 group"
-                            >
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className={`p-3 rounded-lg bg-black/[0.03] dark:bg-white/5 ${tech.iconClass} group-hover:scale-110 transition-transform duration-300`}>
-                                        <tech.icon size={24} strokeWidth={1.5} />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-[#1a1a2e] dark:text-white">{tech.category}</h3>
-                                </div>
-                                <p className="text-[#4a4a5a] dark:text-gray-400 text-sm leading-relaxed pl-[3.25rem]">
-                                    {tech.skills}
-                                </p>
-                            </motion.div>
-                        ))}
+                <div className="space-y-16">
+                    {/* Core strengths */}
+                    <div>
+                        <h3 className={subheading}>Core strengths</h3>
+                        <motion.ul
+                            variants={containerVariants}
+                            initial="hidden"
+                            whileInView="show"
+                            viewport={{ once: true, margin: "-100px" }}
+                            className="flex flex-wrap gap-2.5"
+                        >
+                            {keySkills.map((skill) => (
+                                <motion.li
+                                    key={skill}
+                                    variants={itemVariants}
+                                    className="px-4 py-2 rounded-full bg-black/[0.03] dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[#2a2a3e] dark:text-gray-200 text-sm font-medium"
+                                >
+                                    {skill}
+                                </motion.li>
+                            ))}
+                        </motion.ul>
                     </div>
-                </div>
 
-                {/* Licenses & Certificates */}
-                <div>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 0.6 }}
-                        className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-10 text-[#1a1a2e] dark:text-white"
-                    >
-                        Licenses & Certificates
-                    </motion.h2>
+                    {/* Tools & technologies */}
+                    <div>
+                        <h3 className={subheading}>Tools & technologies</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                            {techSkills.map((tech, idx) => (
+                                <motion.div
+                                    key={tech.category}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, margin: "-100px" }}
+                                    transition={{ duration: 0.5, delay: idx * 0.08 }}
+                                    className="glass-card p-6 rounded-2xl"
+                                >
+                                    <div className="flex items-center gap-3 mb-3">
+                                        <div className="p-2.5 rounded-lg bg-accent-ink/10 dark:bg-accent/10 text-accent-ink dark:text-accent">
+                                            <tech.icon aria-hidden size={20} strokeWidth={1.75} />
+                                        </div>
+                                        <h4 className="text-base sm:text-lg font-semibold text-[#1a1a2e] dark:text-white">{tech.category}</h4>
+                                    </div>
+                                    <p className="text-[#4a4a5a] dark:text-gray-400 text-sm leading-relaxed">{tech.skills}</p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
 
-                    <motion.div 
-                        variants={containerVariants}
-                        initial="hidden"
-                        whileInView="show"
-                        viewport={{ once: true, margin: "-100px" }}
-                        className="space-y-4"
-                    >
-                        {certificates.map((cert, idx) => (
-                            <motion.div
-                                key={idx}
-                                variants={itemVariants}
-                                className="glass-card flex items-center gap-4 p-5 rounded-2xl transition-transform duration-300 hover:-translate-y-0.5"
-                            >
-                                <BadgeCheck className="text-yellow-500 dark:text-yellow-400 shrink-0" size={24} strokeWidth={1.5} />
-                                <span className="text-[#2a2a3e] dark:text-gray-200 font-medium text-base sm:text-lg">{cert}</span>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                    {/* Certifications */}
+                    <div>
+                        <h3 className={subheading}>Certifications</h3>
+                        <motion.ul
+                            variants={containerVariants}
+                            initial="hidden"
+                            whileInView="show"
+                            viewport={{ once: true, margin: "-100px" }}
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                        >
+                            {certificates.map((cert) => {
+                                const [name, issuer] = cert.split(" – ");
+                                return (
+                                    <motion.li
+                                        key={cert}
+                                        variants={itemVariants}
+                                        className="glass-card flex items-start gap-3 px-5 py-4 rounded-xl"
+                                    >
+                                        <BadgeCheck aria-hidden className="mt-0.5 text-accent-ink dark:text-accent shrink-0" size={20} strokeWidth={1.75} />
+                                        <span>
+                                            <span className="block text-sm sm:text-[15px] font-medium text-[#1a1a2e] dark:text-gray-100 leading-snug">{name}</span>
+                                            {issuer && <span className="block mt-0.5 text-xs sm:text-sm text-[#4a4a5a] dark:text-gray-400">{issuer}</span>}
+                                        </span>
+                                    </motion.li>
+                                );
+                            })}
+                        </motion.ul>
+                    </div>
                 </div>
             </div>
         </section>
