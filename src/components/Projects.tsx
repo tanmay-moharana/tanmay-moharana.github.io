@@ -1,8 +1,8 @@
 "use client";
 
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from "lucide-react";
+import { ExternalLink, Github } from "lucide-react";
 import Image from "next/image";
-import { useAutoRotate, PauseButton } from "./useAutoRotate";
+import { useAutoRotate, SideArrows, CarouselControls } from "./useAutoRotate";
 import SectionHeader from "./SectionHeader";
 import { motion } from "framer-motion";
 
@@ -71,31 +71,20 @@ export default function Projects() {
         },
     ];
 
-    const { activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
+    const { ref, activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
         useAutoRotate(projects.length, 5000);
 
     return (
-        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
+        <section ref={ref} className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
             <div className="max-w-5xl mx-auto">
                 <SectionHeader
                     index="04"
                     eyebrow="Work"
                     title="Selected work"
                     aside={
-                    <div className="hidden md:flex items-center justify-center relative w-12 h-12">
-                        <svg className="w-10 h-10 -rotate-90 text-[#1a1a2e] dark:text-white">
-                           <circle cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" className="opacity-10" />
-                           <motion.circle 
-                               cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" 
-                               strokeDasharray={2 * Math.PI * 16}
-                               initial={{ strokeDashoffset: 2 * Math.PI * 16 }}
-                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 16 }}
-                               transition={{ duration: running ? 5 : 0, ease: "linear" }}
-                               key={`${activeIndex}-${running}`}
-                           />
-                        </svg>
-                        <span className="absolute text-xs font-bold">{activeIndex + 1}/{projects.length}</span>
-                    </div>
+                    <p className="hidden md:block text-sm font-semibold tabular-nums text-[#4a4a5a] dark:text-gray-400" aria-live="polite">
+                        <span className="text-[#1a1a2e] dark:text-white">{activeIndex + 1}</span> / {projects.length}
+                    </p>
                     }
                 />
 
@@ -106,8 +95,9 @@ export default function Projects() {
                     onTouchStart={() => setIsHovered(true)}
                     onTouchEnd={() => setIsHovered(false)}
                 >
-                    {/* All slides share one grid cell, so the card is as tall as the tallest slide and never jumps */}
-                    <div className="grid md:min-h-[500px]">
+                    {/* Tablet & desktop: all slides share one grid cell, so the card is as tall as the tallest slide and never jumps.
+                        Phones: only the active slide takes up space, so short slides don't leave a gap. */}
+                    <div className="relative grid md:min-h-[500px]">
                         {projects.map((p, idx) => {
                             const isActive = idx === activeIndex;
                             return (
@@ -119,7 +109,7 @@ export default function Projects() {
                                     aria-hidden={!isActive}
                                     // Hidden slides can't be tabbed into. React 18 only renders inert as a string.
                                     {...(isActive ? {} : { inert: "" as unknown as boolean })}
-                                    className={`[grid-area:1/1] w-full flex flex-col md:flex-row ${isActive ? "z-10" : "pointer-events-none"}`}
+                                    className={`w-full flex flex-col md:flex-row ${isActive ? "[grid-area:1/1] z-10" : "pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-0 md:[grid-area:1/1]"}`}
                                 >
                                     <div className="w-full md:w-1/2 h-64 md:h-auto shrink-0 relative overflow-hidden bg-gray-200/50 dark:bg-black/50">
                                         {p.embed ? (
@@ -166,17 +156,17 @@ export default function Projects() {
                                                     href={p.link}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#1a1a2e] dark:bg-white text-white dark:text-black text-sm font-medium transition-transform duration-300 hover:scale-105 active:scale-95 shadow-md"
+                                                    className="flex items-center gap-2 px-5 min-h-[44px] rounded-full bg-[#1a1a2e] dark:bg-white text-white dark:text-black text-sm font-medium transition-transform duration-300 hover:scale-105 active:scale-95 shadow-md"
                                                 >
                                                     <ExternalLink size={18} />
                                                     Open 3D viewer
                                                 </a>
                                             ) : (
-                                                <button aria-label={`Open ${p.title}`} className="flex items-center justify-center p-3 rounded-full bg-[#1a1a2e] dark:bg-white text-white dark:text-black transition-transform duration-300 hover:scale-105 active:scale-95 shadow-md">
+                                                <button aria-label={`Open ${p.title}`} className="flex items-center justify-center w-11 h-11 rounded-full bg-[#1a1a2e] dark:bg-white text-white dark:text-black transition-transform duration-300 hover:scale-105 active:scale-95 shadow-md">
                                                     <ExternalLink size={18} />
                                                 </button>
                                             )}
-                                            <button aria-label={`View source for ${p.title}`} className="flex items-center justify-center p-3 rounded-full bg-black/5 dark:bg-white/10 text-[#1a1a2e] dark:text-white transition-all duration-300 hover:bg-black/10 dark:hover:bg-white/20 hover:scale-105 active:scale-95 border border-transparent dark:border-white/5">
+                                            <button aria-label={`View source for ${p.title}`} className="flex items-center justify-center w-11 h-11 rounded-full bg-black/5 dark:bg-white/10 text-[#1a1a2e] dark:text-white transition-all duration-300 hover:bg-black/10 dark:hover:bg-white/20 hover:scale-105 active:scale-95 border border-transparent dark:border-white/5">
                                                 <Github size={18} />
                                             </button>
                                         </div>
@@ -186,60 +176,22 @@ export default function Projects() {
                         })}
                     </div>
 
-                    {/* Navigation Buttons inside frame */}
-                    <div className="absolute top-1/2 -translate-y-1/2 left-4 z-20">
-                        <button 
-                            onClick={prevSlide}
-                            aria-label="Previous project"
-                            className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
-                        >
-                            <ChevronLeft size={20} />
-                        </button>
-                    </div>
-                    <div className="absolute top-1/2 -translate-y-1/2 right-4 z-20">
-                        <button 
-                            onClick={nextSlide}
-                            aria-label="Next project"
-                            className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
-                        >
-                            <ChevronRight size={20} />
-                        </button>
-                    </div>
+                    <SideArrows onPrev={prevSlide} onNext={nextSlide} itemLabel="project" />
                 </div>
 
-                {/* Dot Indicators */}
-                <div className="flex justify-center items-center gap-3 mt-8">
-                    {projects.map((_, idx) => (
-                        <button
-                            key={idx}
-                            onClick={() => setActiveIndex(idx)}
-                            aria-label={`Show project ${idx + 1}`}
-                            aria-current={activeIndex === idx ? "true" : undefined}
-                            className={`h-2 rounded-full transition-all duration-300 ${
-                                activeIndex === idx 
-                                    ? "w-8 bg-[#1a1a2e] dark:bg-white" 
-                                    : "w-2 bg-gray-300 dark:bg-white/20 hover:bg-gray-400 dark:hover:bg-white/40"
-                            }`}
-                        />
-                    ))}
-
-                    <PauseButton isPaused={isPaused} onToggle={togglePause} label="projects" />
-                    
-                    {/* Mobile Rotation Timer (Bottom) */}
-                    <div className="md:hidden ml-2 flex items-center justify-center relative w-6 h-6">
-                        <svg className="w-6 h-6 -rotate-90 text-[#1a1a2e] dark:text-white">
-                           <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" className="opacity-10" />
-                           <motion.circle 
-                               cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" 
-                               strokeDasharray={2 * Math.PI * 10}
-                               initial={{ strokeDashoffset: 2 * Math.PI * 10 }}
-                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 10 }}
-                               transition={{ duration: running ? 5 : 0, ease: "linear" }}
-                               key={`${activeIndex}-${running}`}
-                           />
-                        </svg>
-                    </div>
-                </div>
+                <CarouselControls
+                    count={projects.length}
+                    activeIndex={activeIndex}
+                    onSelect={setActiveIndex}
+                    onPrev={prevSlide}
+                    onNext={nextSlide}
+                    isPaused={isPaused}
+                    onTogglePause={togglePause}
+                    running={running}
+                    intervalMs={5000}
+                    label="projects"
+                    itemLabel="project"
+                />
             </div>
         </section>
     );

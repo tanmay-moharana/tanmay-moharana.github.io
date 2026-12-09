@@ -1,28 +1,43 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useScroll, useTransform } from "framer-motion";
+import { useScroll } from "framer-motion";
 
-const FRAME_COUNT = 192; // Total 192 frames in sequence2
 const CONCURRENCY = 6;
 // Same image as frame 0 with the bottom 8% cropped. Shown as a CSS background
 // until the canvas can draw, so the hero is visible straight away.
 const HERO_POSTER = "/hero-poster.webp";
 
-const frameSrc = (i: number) => {
-    const paddedIndex = i.toString().padStart(3, "0");
-    // Last frame of sequence2 has a different delay in its filename
-    const delayStr = i === FRAME_COUNT - 1 ? "2.058s" : "0.042s";
-    return `/sequence2/frame_${paddedIndex}_delay-${delayStr}.webp`;
+type FrameSet = { count: number; src: (i: number) => string };
+
+// Full 1280x720 sequence for landscape screens.
+const LANDSCAPE: FrameSet = {
+    count: 192,
+    src: (i) => {
+        const paddedIndex = i.toString().padStart(3, "0");
+        // Last frame of sequence2 has a different delay in its filename
+        const delayStr = i === 191 ? "2.058s" : "0.042s";
+        return `/sequence2/frame_${paddedIndex}_delay-${delayStr}.webp`;
+    },
 };
+
+// Portrait screens only ever show the middle of the frame, so phones get the
+// centre 540x720 strip (full resolution) of every second frame: ~1.3 MB
+// instead of ~17 MB.
+const PORTRAIT: FrameSet = {
+    count: 96,
+    src: (i) => `/sequence-portrait/f${i.toString().padStart(3, "0")}.webp`,
+};
+// Widest screen shape (width / cropped height) the portrait strip still covers
+const PORTRAIT_MAX_ASPECT = 540 / (720 * 0.92);
 
 // Load order: frame 0, then every 8th frame, then every 4th, then the rest.
 // Scrubbing works early at a coarse frame rate and sharpens as frames arrive.
-const loadOrder = () => {
+const loadOrder = (count: number) => {
     const order: number[] = [];
     const seen = new Set<number>();
-    for (const step of [FRAME_COUNT, 8, 4, 2, 1]) {
-        for (let i = 0; i < FRAME_COUNT; i += step) {
+    for (const step of [count, 8, 4, 2, 1]) {
+        for (let i = 0; i < count; i += step) {
             if (!seen.has(i)) {
                 seen.add(i);
                 order.push(i);
@@ -41,12 +56,14 @@ export default function ScrollyCanvas() {
         offset: ["start start", "end end"],
     });
 
-    const frameIndex = useTransform(scrollYProgress, [0, 1], [0, FRAME_COUNT - 1]);
-
     useEffect(() => {
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext("2d");
         if (!canvas || !ctx) return;
+
+        // Chosen once per visit from the screen shape
+        const set = window.innerWidth / window.innerHeight <= PORTRAIT_MAX_ASPECT ? PORTRAIT : LANDSCAPE;
+        const FRAME_COUNT = set.count;
 
         const frames: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
         let cancelled = false;
@@ -64,7 +81,7 @@ export default function ScrollyCanvas() {
         };
 
         const draw = (force = false) => {
-            const target = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(frameIndex.get())));
+            const target = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(scrollYProgress.get() * (FRAME_COUNT - 1))));
             const idx = nearestLoaded(target);
             if (idx < 0 || (idx === drawn && !force)) return;
             const img = frames[idx]!;
@@ -98,7 +115,7 @@ export default function ScrollyCanvas() {
 
         // Load frames a few at a time in priority order. A frame that fails to
         // load is skipped; nearestLoaded() fills the gap.
-        const queue = loadOrder();
+        const queue = loadOrder(FRAME_COUNT);
         const loaders: HTMLImageElement[] = [];
         const loadNext = () => {
             const i = queue.shift();
@@ -112,14 +129,14 @@ export default function ScrollyCanvas() {
                 loadNext();
             };
             img.onerror = loadNext;
-            img.src = frameSrc(i);
+            img.src = set.src(i);
             loaders.push(img);
         };
         for (let n = 0; n < CONCURRENCY; n++) loadNext();
 
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
-        const unsubscribe = frameIndex.on("change", scheduleDraw);
+        const unsubscribe = scrollYProgress.on("change", scheduleDraw);
 
         return () => {
             cancelled = true;
@@ -131,7 +148,7 @@ export default function ScrollyCanvas() {
             window.removeEventListener("resize", resizeCanvas);
             unsubscribe();
         };
-    }, [frameIndex]);
+    }, [scrollYProgress]);
 
     return (
         <div ref={containerRef} className="relative h-[250vh] md:h-[300vh] w-full bg-[#121212]">

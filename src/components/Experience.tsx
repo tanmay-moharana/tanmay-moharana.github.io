@@ -5,6 +5,9 @@ import { motion } from "framer-motion";
 import Image from 'next/image';
 import SectionHeader from "./SectionHeader";
 
+// Logos that are already a filled square; the rest are transparent cut-outs
+const FULL_BLEED_LOGOS = new Set(["/logos/webfleet.png", "/logos/futury.png", "/logos/linde.png", "/logos/hermit_128.png"]);
+
 export default function Experience() {
     const experiences = [
         {
@@ -26,7 +29,7 @@ export default function Experience() {
             role: "Co-Founder / Lead Product Architect",
             duration: "12/2018 – 07/2021",
             description: "Founded an IIoT startup delivering sensor-based analytics to the mining and metals industries (Tega Industries, Tata Steel), securing €20k in first-year projects. Led development of MineSense, a CBM decision-making toolkit with edge computing, industrial sensors, and wireless gateways, achieving 30% productivity gains.",
-            logo: "/logos/hermit_optimized.png"
+            logo: "/logos/hermit_128.png"
         },
         {
             company: "Futury GmbH",
@@ -81,12 +84,14 @@ export default function Experience() {
                                         {/* Company Name with Logo */}
                                         <div className="flex items-center gap-2 mt-2 mb-1">
                                             {exp.logo && (
-                                                <div className="relative w-8 h-8 overflow-hidden rounded-md bg-black/5 dark:bg-white/10 flex-shrink-0">
-                                                    <Image 
-                                                        src={exp.logo} 
-                                                        alt={`${exp.company} logo`} 
-                                                        fill 
-                                                        className="object-contain p-0.5" 
+                                                // Same white tile for every logo; square logos fill it, cut-outs get padding
+                                                <div className="relative w-9 h-9 overflow-hidden rounded-lg bg-white ring-1 ring-black/10 dark:ring-white/20 flex-shrink-0">
+                                                    <Image
+                                                        src={exp.logo}
+                                                        alt={`${exp.company} logo`}
+                                                        fill
+                                                        sizes="36px"
+                                                        className={FULL_BLEED_LOGOS.has(exp.logo) ? "object-cover" : "object-contain p-1"}
                                                     />
                                                 </div>
                                             )}

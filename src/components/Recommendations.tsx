@@ -1,9 +1,9 @@
 "use client";
 
-import { useAutoRotate, PauseButton } from "./useAutoRotate";
+import { useAutoRotate, SideArrows, CarouselControls } from "./useAutoRotate";
 import SectionHeader from "./SectionHeader";
-import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquareQuote, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { MessageSquareQuote } from "lucide-react";
 
 export default function Recommendations() {
 
@@ -34,126 +34,77 @@ export default function Recommendations() {
         }
     ];
 
-    const { activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
+    const { ref, activeIndex, setActiveIndex, next: nextSlide, prev: prevSlide, running, isPaused, togglePause, setIsHovered } =
         useAutoRotate(recommendations.length, 6000);
 
     return (
-        <section className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
+        <section ref={ref} className="py-20 md:py-28 px-6 md:px-12 relative z-20 border-t border-gray-200 dark:border-white/5 overflow-hidden">
             <div className="max-w-5xl mx-auto">
                 <SectionHeader
                     index="07"
                     eyebrow="Kudos"
                     title="What colleagues say"
                     aside={
-                    <div className="hidden md:flex items-center justify-center relative w-12 h-12">
-                        <svg className="w-10 h-10 -rotate-90 text-[#1a1a2e] dark:text-white">
-                           <circle cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" className="opacity-10" />
-                           <motion.circle 
-                               cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="3" fill="none" 
-                               strokeDasharray={2 * Math.PI * 16}
-                               initial={{ strokeDashoffset: 2 * Math.PI * 16 }}
-                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 16 }}
-                               transition={{ duration: running ? 6 : 0, ease: "linear" }}
-                               key={`${activeIndex}-${running}`}
-                           />
-                        </svg>
-                        <span className="absolute text-xs font-bold">{activeIndex + 1}/{recommendations.length}</span>
-                    </div>
+                    <p className="hidden md:block text-sm font-semibold tabular-nums text-[#4a4a5a] dark:text-gray-400" aria-live="polite">
+                        <span className="text-[#1a1a2e] dark:text-white">{activeIndex + 1}</span> / {recommendations.length}
+                    </p>
                     }
                 />
 
-                <div 
+                <div
                     className="glass-card relative rounded-3xl overflow-hidden hover:shadow-[0_0_50px_rgba(139,147,255,0.18)] transition-all duration-500"
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
                     onTouchStart={() => setIsHovered(true)}
                     onTouchEnd={() => setIsHovered(false)}
                 >
-                    <div className="relative h-[650px] md:h-[450px]">
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={activeIndex}
-                                initial={{ opacity: 0, scale: 0.98 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 1.02 }}
-                                transition={{ duration: 0.4, ease: "easeInOut" }}
-                                className="absolute inset-0 w-full h-full flex p-6 sm:p-12 items-center justify-center"
-                            >
-                                <div className="w-full h-full flex flex-col justify-center items-center text-center">
-                                    <MessageSquareQuote aria-hidden className="text-accent-ink/40 dark:text-accent/50 mb-6 lg:mb-8 w-12 h-12 shrink-0" strokeWidth={1.5} />
-                                    
-                                    <p className="text-[#4a4a5a] dark:text-gray-300 italic text-base md:text-xl lg:text-2xl leading-relaxed max-w-4xl mb-8 flex-grow flex items-center">
-                                        &quot;{recommendations[activeIndex].text}&quot;
-                                    </p>
-                                    
-                                    <div className="mt-auto pt-6 border-t border-gray-200 dark:border-white/10 relative w-full max-w-2xl px-8">
-                                        <h3 className="font-bold text-[#1a1a2e] dark:text-white text-lg md:text-xl">{recommendations[activeIndex].name}</h3>
-                                        <p className="text-sm md:text-base text-gray-500 dark:text-gray-400 mt-2">
-                                            {recommendations[activeIndex].title}
-                                        </p>
-                                        <p className="text-xs md:text-sm text-[#4a4a5a] dark:text-gray-400 mt-2 font-medium">
-                                            {recommendations[activeIndex].date}
-                                        </p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
+                    {/* Tablet & desktop: all quotes share one grid cell, so the card is as tall as the longest quote and never jumps.
+                        Phones: only the active quote takes up space, so short quotes don't float in a tall card. */}
+                    <div className="relative grid">
+                        {recommendations.map((r, idx) => {
+                            const isActive = idx === activeIndex;
+                            return (
+                                <motion.figure
+                                    key={r.name}
+                                    initial={false}
+                                    animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.98 }}
+                                    transition={{ duration: 0.4, ease: "easeInOut" }}
+                                    aria-hidden={!isActive}
+                                    {...(isActive ? {} : { inert: "" as unknown as boolean })}
+                                    className={`flex flex-col items-center text-center px-6 py-10 sm:px-12 md:px-20 md:py-14 ${isActive ? "[grid-area:1/1] z-10" : "pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-0 md:[grid-area:1/1]"}`}
+                                >
+                                    <MessageSquareQuote aria-hidden className="text-accent-ink/40 dark:text-accent/50 mb-6 lg:mb-8 w-10 h-10 md:w-12 md:h-12 shrink-0" strokeWidth={1.5} />
+
+                                    <blockquote className="flex-grow flex items-center text-[#4a4a5a] dark:text-gray-300 italic text-base md:text-xl lg:text-2xl leading-relaxed max-w-4xl mb-8">
+                                        <p>&quot;{r.text}&quot;</p>
+                                    </blockquote>
+
+                                    <figcaption className="pt-6 border-t border-gray-200 dark:border-white/10 w-full max-w-2xl">
+                                        <h3 className="font-bold text-[#1a1a2e] dark:text-white text-lg md:text-xl">{r.name}</h3>
+                                        <p className="text-sm md:text-base text-[#4a4a5a] dark:text-gray-400 mt-2">{r.title}</p>
+                                        <p className="text-xs md:text-sm text-[#4a4a5a] dark:text-gray-400 mt-2 font-medium">{r.date}</p>
+                                    </figcaption>
+                                </motion.figure>
+                            );
+                        })}
                     </div>
 
-                    {/* Navigation Buttons inside frame */}
-                    <div className="absolute top-1/2 -translate-y-1/2 left-4 z-20">
-                        <button 
-                            onClick={prevSlide}
-                            aria-label="Previous recommendation"
-                            className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
-                        >
-                            <ChevronLeft size={20} />
-                        </button>
-                    </div>
-                    <div className="absolute top-1/2 -translate-y-1/2 right-4 z-20">
-                        <button 
-                            onClick={nextSlide}
-                            aria-label="Next recommendation"
-                            className="p-2.5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md text-[#1a1a2e] dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white dark:hover:bg-black transition-colors shadow-lg"
-                        >
-                            <ChevronRight size={20} />
-                        </button>
-                    </div>
+                    <SideArrows onPrev={prevSlide} onNext={nextSlide} itemLabel="recommendation" />
                 </div>
 
-                {/* Dot Indicators */}
-                <div className="flex justify-center items-center gap-3 mt-8">
-                    {recommendations.map((_, idx) => (
-                        <button
-                            key={idx}
-                            onClick={() => setActiveIndex(idx)}
-                            aria-label={`Show recommendation ${idx + 1}`}
-                            aria-current={activeIndex === idx ? "true" : undefined}
-                            className={`h-2 rounded-full transition-all duration-300 ${
-                                activeIndex === idx 
-                                    ? "w-8 bg-[#1a1a2e] dark:bg-white" 
-                                    : "w-2 bg-gray-300 dark:bg-white/20 hover:bg-gray-400 dark:hover:bg-white/40"
-                            }`}
-                        />
-                    ))}
-
-                    <PauseButton isPaused={isPaused} onToggle={togglePause} label="recommendations" />
-                    
-                    {/* Mobile Rotation Timer (Bottom) */}
-                    <div className="md:hidden ml-2 flex items-center justify-center relative w-6 h-6">
-                        <svg className="w-6 h-6 -rotate-90 text-[#1a1a2e] dark:text-white">
-                           <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" className="opacity-10" />
-                           <motion.circle 
-                               cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" 
-                               strokeDasharray={2 * Math.PI * 10}
-                               initial={{ strokeDashoffset: 2 * Math.PI * 10 }}
-                               animate={{ strokeDashoffset: running ? 0 : 2 * Math.PI * 10 }}
-                               transition={{ duration: running ? 6 : 0, ease: "linear" }}
-                               key={`${activeIndex}-${running}`}
-                           />
-                        </svg>
-                    </div>
-                </div>
+                <CarouselControls
+                    count={recommendations.length}
+                    activeIndex={activeIndex}
+                    onSelect={setActiveIndex}
+                    onPrev={prevSlide}
+                    onNext={nextSlide}
+                    isPaused={isPaused}
+                    onTogglePause={togglePause}
+                    running={running}
+                    intervalMs={6000}
+                    label="recommendations"
+                    itemLabel="recommendation"
+                />
             </div>
         </section>
     );
