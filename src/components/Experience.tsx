@@ -63,25 +63,25 @@ export default function Experience() {
                     Experience
                 </motion.h2>
 
-                <div className="space-y-12 relative before:absolute before:inset-0 before:ml-5 md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-300 dark:before:via-white/10 before:to-transparent">
+                <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-300 dark:before:via-white/10 before:to-transparent">
                     {experiences.map((exp, idx) => (
-                        <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group w-full">
+                        <div key={idx} className="relative flex items-start group w-full">
                             {/* Timeline Dot */}
-                            <div className="absolute left-[20px] md:left-1/2 -ml-1.5 md:-translate-x-1/2 w-3 h-3 rounded-full bg-gray-300 dark:bg-white/20 border-2 border-[#f8f7f4] dark:border-[#080808] z-10 
+                            <div className="absolute left-[20px] top-8 -ml-1.5 w-3 h-3 rounded-full bg-gray-300 dark:bg-white/20 border-2 border-[#f8f7f4] dark:border-[#080808] z-10 
                                 transition-all duration-300 group-hover:bg-[#1a1a2e] dark:group-hover:bg-white group-hover:scale-150 group-hover:shadow-[0_0_15px_rgba(26,26,46,0.3)] dark:group-hover:shadow-[0_0_15px_rgba(255,255,255,0.5)]">
                             </div>
 
                             {/* Timeline Content */}
                             <motion.div
-                                initial={{ opacity: 0, x: idx % 2 === 0 ? -50 : 50 }}
-                                whileInView={{ opacity: 1, x: 0 }}
+                                initial={{ opacity: 0, y: 24 }}
+                                whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: "-100px" }}
-                                transition={{ duration: 0.5, delay: 0.2 }}
-                                className="w-[calc(100%-3rem)] md:w-5/12 ml-auto md:ml-0"
+                                transition={{ duration: 0.5, delay: 0.1 }}
+                                className="w-[calc(100%-3rem)] ml-auto"
                             >
                                 {/* Card */}
-                                <div className="glass-card p-6 rounded-2xl transition-transform duration-400 group-hover:-translate-y-1">
-                                    <div className="flex flex-col mb-2">
+                                <div className="glass-card p-6 md:p-7 rounded-2xl transition-transform duration-400 group-hover:-translate-y-1 md:flex md:gap-8">
+                                    <div className="flex flex-col mb-2 md:mb-0 md:w-64 md:shrink-0">
                                         <span className="text-sm font-medium text-[#6b7280] dark:text-[#a1a1aa] mb-1 tracking-wider">{exp.duration}</span>
                                         <h3 className="text-xl font-bold text-[#1a1a2e] dark:text-white leading-tight mb-2">{exp.role}</h3>
                                         
@@ -105,7 +105,7 @@ export default function Experience() {
                                             <span className="text-[#1a1a2e]/80 dark:text-white/80 font-medium text-base ml-1">{exp.company}</span>
                                         </div>
                                     </div>
-                                    <p className="text-[#4a4a5a] dark:text-gray-400 text-sm leading-relaxed mt-4">
+                                    <p className="text-[#4a4a5a] dark:text-gray-400 text-sm leading-relaxed mt-4 md:mt-0 md:flex-1">
                                         {exp.description}
                                     </p>
                                 </div>
