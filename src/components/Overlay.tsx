@@ -76,7 +76,8 @@ export default function Overlay() {
 
     return (
         <div ref={containerRef} className="absolute top-0 left-0 w-full h-[250vh] md:h-[300vh] pointer-events-none z-10">
-            <div className="sticky top-0 h-screen w-full flex flex-col justify-end items-end px-4 sm:px-6 md:px-10 xl:px-16 pb-24 md:pb-28">
+            {/* h-svh: the viewport height with mobile browser toolbars showing, so the name and links are never hidden behind them (h-screen is the fallback) */}
+            <div className="sticky top-0 h-screen h-svh w-full flex flex-col justify-end items-end px-4 sm:px-6 md:px-10 xl:px-16 pb-24 md:pb-28">
 
                 {/* Scrims keep the hero text and header readable over any frame of the video */}
                 <div aria-hidden className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
