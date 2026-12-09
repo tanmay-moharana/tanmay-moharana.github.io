@@ -21,13 +21,14 @@ const LANDSCAPE: FrameSet = {
     },
 };
 
-// Phones show the whole frame at screen width, so they get every second frame
-// at 800x450: ~1.1 MB instead of ~17 MB.
+// Phones get every second frame as a 760x720 full-resolution window that
+// follows the face (the camera drifts), drawn at screen width: head and
+// shoulders fill the width. ~1.5 MB instead of ~17 MB.
 const MOBILE: FrameSet = {
     count: 96,
     src: (i) => `/sequence-mobile/f${i.toString().padStart(3, "0")}.webp`,
 };
-// Widest drawn size (device px) the 800px frames stay sharp at
+// Widest drawn size (device px) the 760px frames stay sharp at
 const MOBILE_MAX_DRAW_WIDTH = 1000;
 
 // Below the video on portrait screens; matches the page background
@@ -116,7 +117,7 @@ export default function ScrollyCanvas() {
                 const y = canvas.height / 2 - (sHeight / 2) * scale;
                 ctx.drawImage(img, 0, 0, sWidth, sHeight, x, y, sWidth * scale, sHeight * scale);
             } else {
-                // Portrait: the whole frame at full width, centred a little above
+                // Portrait: the frame at full width, centred a little above
                 // the middle so the name and links below stay clear of it
                 const scale = canvas.width / sWidth;
                 const dh = sHeight * scale;
@@ -200,8 +201,8 @@ export default function ScrollyCanvas() {
     return (
         <div ref={containerRef} className="relative h-[250vh] md:h-[300vh] w-full bg-[#121212]">
             <div
-                // Poster matches the canvas framing: cover on landscape, full width on portrait
-                className="sticky top-0 left-0 h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat portrait:bg-[length:100%_auto] portrait:bg-[center_40%] portrait:bg-[#08080c]"
+                // Poster matches the canvas framing: cover on landscape, head & shoulders at full width on portrait
+                className="sticky top-0 left-0 h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat portrait:bg-[length:168%_auto] portrait:bg-[center_40%] portrait:bg-[#08080c]"
                 style={{ backgroundImage: `url(${HERO_POSTER})` }}
             >
                 <canvas ref={canvasRef} className="w-full h-full" />
