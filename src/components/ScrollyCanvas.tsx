@@ -21,15 +21,17 @@ const LANDSCAPE: FrameSet = {
     },
 };
 
-// Portrait screens only ever show the middle of the frame, so phones get the
-// centre 540x720 strip (full resolution) of every second frame: ~1.3 MB
-// instead of ~17 MB.
-const PORTRAIT: FrameSet = {
+// Phones show the whole frame at screen width, so they get every second frame
+// at 800x450: ~1.1 MB instead of ~17 MB.
+const MOBILE: FrameSet = {
     count: 96,
-    src: (i) => `/sequence-portrait/f${i.toString().padStart(3, "0")}.webp`,
+    src: (i) => `/sequence-mobile/f${i.toString().padStart(3, "0")}.webp`,
 };
-// Widest screen shape (width / cropped height) the portrait strip still covers
-const PORTRAIT_MAX_ASPECT = 540 / (720 * 0.92);
+// Widest drawn size (device px) the 800px frames stay sharp at
+const MOBILE_MAX_DRAW_WIDTH = 1000;
+
+// Below the video on portrait screens; matches the page background
+const BASE = "rgb(8, 8, 12)";
 
 // Load order: frame 0, then every 8th frame, then every 4th, then the rest.
 // Scrubbing works early at a coarse frame rate and sharpens as frames arrive.
@@ -61,8 +63,23 @@ export default function ScrollyCanvas() {
         const ctx = canvas?.getContext("2d");
         if (!canvas || !ctx) return;
 
-        // Chosen once per visit from the screen shape
-        const set = window.innerWidth / window.innerHeight <= PORTRAIT_MAX_ASPECT ? PORTRAIT : LANDSCAPE;
+        // Portrait screens show the whole frame at full width instead of cropping it.
+        // Chosen once per visit from the screen shape.
+        const isPortrait = () => canvas.clientWidth < canvas.clientHeight;
+        const dprNow = Math.min(window.devicePixelRatio || 1, 2);
+        const set = isPortrait() && canvas.clientWidth * dprNow <= MOBILE_MAX_DRAW_WIDTH ? MOBILE : LANDSCAPE;
+
+        // Average colour of the top edge of a frame, used to continue the
+        // backdrop above the video on portrait screens
+        const probe = document.createElement("canvas");
+        probe.width = probe.height = 1;
+        const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+        const topColour = (img: HTMLImageElement) => {
+            if (!probeCtx) return "rgb(10, 14, 33)";
+            probeCtx.drawImage(img, 0, 0, img.naturalWidth, Math.max(2, img.naturalHeight * 0.01), 0, 0, 1, 1);
+            const d = probeCtx.getImageData(0, 0, 1, 1).data;
+            return `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+        };
         const FRAME_COUNT = set.count;
 
         const frames: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
@@ -90,13 +107,43 @@ export default function ScrollyCanvas() {
             const sWidth = img.naturalWidth;
             const sHeight = img.naturalHeight * 0.92;
 
-            // Object-fit: cover, based on the cropped dimensions
-            const scale = Math.max(canvas.width / sWidth, canvas.height / sHeight);
-            const x = canvas.width / 2 - (sWidth / 2) * scale;
-            const y = canvas.height / 2 - (sHeight / 2) * scale;
-
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, sWidth, sHeight, x, y, sWidth * scale, sHeight * scale);
+
+            if (canvas.width >= canvas.height) {
+                // Landscape: object-fit cover, based on the cropped dimensions
+                const scale = Math.max(canvas.width / sWidth, canvas.height / sHeight);
+                const x = canvas.width / 2 - (sWidth / 2) * scale;
+                const y = canvas.height / 2 - (sHeight / 2) * scale;
+                ctx.drawImage(img, 0, 0, sWidth, sHeight, x, y, sWidth * scale, sHeight * scale);
+            } else {
+                // Portrait: the whole frame at full width, centred a little above
+                // the middle so the name and links below stay clear of it
+                const scale = canvas.width / sWidth;
+                const dh = sHeight * scale;
+                const y = Math.round(canvas.height * 0.4 - dh / 2);
+                const top = topColour(img);
+
+                // Backdrop: the frame's top colour above, page colour below
+                ctx.fillStyle = top;
+                ctx.fillRect(0, 0, canvas.width, y + dh / 2);
+                ctx.fillStyle = BASE;
+                ctx.fillRect(0, y + dh / 2, canvas.width, canvas.height);
+
+                ctx.drawImage(img, 0, 0, sWidth, sHeight, 0, y, canvas.width, dh);
+
+                // Blend the frame's top and bottom edges into the backdrop
+                const fadeTop = ctx.createLinearGradient(0, y, 0, y + dh * 0.2);
+                fadeTop.addColorStop(0, top);
+                fadeTop.addColorStop(1, top.replace("rgb", "rgba").replace(")", ", 0)"));
+                ctx.fillStyle = fadeTop;
+                ctx.fillRect(0, y, canvas.width, dh * 0.2);
+
+                const fadeBottom = ctx.createLinearGradient(0, y + dh * 0.6, 0, y + dh);
+                fadeBottom.addColorStop(0, "rgba(8, 8, 12, 0)");
+                fadeBottom.addColorStop(1, BASE);
+                ctx.fillStyle = fadeBottom;
+                ctx.fillRect(0, y + dh * 0.6, canvas.width, dh * 0.4 + 1);
+            }
             drawn = idx;
         };
 
@@ -153,7 +200,8 @@ export default function ScrollyCanvas() {
     return (
         <div ref={containerRef} className="relative h-[250vh] md:h-[300vh] w-full bg-[#121212]">
             <div
-                className="sticky top-0 left-0 h-screen w-full overflow-hidden bg-cover bg-center"
+                // Poster matches the canvas framing: cover on landscape, full width on portrait
+                className="sticky top-0 left-0 h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat portrait:bg-[length:100%_auto] portrait:bg-[center_40%] portrait:bg-[#08080c]"
                 style={{ backgroundImage: `url(${HERO_POSTER})` }}
             >
                 <canvas ref={canvasRef} className="w-full h-full" />
